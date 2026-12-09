@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MECATECH · Portal de clientes</title>
-<meta name="claude:search" content="Maqueta de un portal web para clientes de un servicio de evaluación de maquinaria agrícola. Muestra un resumen por campaña y tipo de implemento, indicadores, gráficos de pérdidas antes y después del ajuste, historial por máquina y la lista de informes descargables. Muestra la campaña de un cliente.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -75,6 +74,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f6f8fc}
 #aviso{position:fixed;left:50%;bottom:20px;transform:translate(-50%,30px);background:#1F3864;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;z-index:99;font-size:14px;max-width:90vw}
 #aviso.on{opacity:1;transform:translate(-50%,0)}
 button.btn.sec{border:0;cursor:pointer;font:inherit}
+.top .adm{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;opacity:.95}
+.top .adm select{font:inherit;font-size:14px;padding:6px 10px;border-radius:8px;border:0;max-width:260px}
 .mini{font-size:12px;color:var(--gris)}
 .mfondo{position:fixed;inset:0;background:#0006;z-index:60}.mbox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:61;width:min(440px,92vw)}
 .matriz td,.matriz th{border:1px solid #e6eaf1}.celda{text-align:center;min-width:120px;padding:8px}.click2{cursor:pointer}.click2:hover{outline:2px solid var(--azul);outline-offset:-2px}.cn{font-size:20px;font-weight:900;color:var(--oscuro)}.cm{font-size:12px;color:#444}
@@ -332,7 +333,25 @@ $('#salir').onclick = e => { e.preventDefault(); MP.logout(); };
   if (!cuenta) { $('#lMsg').innerHTML = ''; $('#lForm').classList.remove('oculto'); $('#mail').focus(); return; }
   lMsg('<p>Cargando tus informes…</p>');
   try {
-    const d = await MP.cargar();
+    let cli = null;
+    if (await MP.esAdmin()) {
+      const lista = await MP.clientesAdmin();
+      if (!lista.length) throw new Error('No hay clientes en la carpeta del portal.');
+      let sel = null; try { sel = localStorage.getItem('portal-cliente'); } catch (e) {}
+      cli = lista.find(c => c.nombre === sel) || lista[0];
+      const s = document.createElement('select'); s.id = 'selCli'; s.title = 'Modo administrador: elegí el cliente';
+      s.innerHTML = lista.map(c => `<option ${c === cli ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('');
+      s.onchange = async () => {
+        const c = lista.find(x => x.nombre === s.value); try { localStorage.setItem('portal-cliente', c.nombre); } catch (e) {}
+        s.disabled = true;
+        try { const d2 = await MP.cargar(c); T = d2.registros || []; $('#uCli').textContent = d2.cliente || c.nombre; fil = { resp: '', camp: '', q: '', serv: new Set(SERVICIOS) }; $('#fBus').value = ''; filtros(); render(); }
+        catch (er) { aviso('No se pudo cargar ' + esc(c.nombre) + ': ' + esc(er.message)); }
+        finally { s.disabled = false; }
+      };
+      const adm = document.createElement('div'); adm.className = 'adm'; adm.innerHTML = '<span>Administrador · cliente:</span>'; adm.appendChild(s);
+      $('.top .esp').replaceWith(adm);
+    }
+    const d = await MP.cargar(cli);
     T = d.registros || [];
     $('#uCli').textContent = d.cliente || '';
     $('#uMail').textContent = cuenta.username;

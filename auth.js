@@ -75,8 +75,18 @@ window.MP = (() => {
     throw ult || new SinAcceso('sin carpeta');
   }
 
-  async function cargar() {
-    const raiz = await raizCompartida();
+  async function esAdmin() {
+    for (const m of correos()) if ((C.admins || []).includes(await sha(m))) return true;
+    return false;
+  }
+  async function clientesAdmin() {
+    const ruta = encodeURI(C.carpetaAdmin).replace(/#/g, '%23');
+    const j = await g(`/me/drive/root:/${ruta}:/children?$top=999&$select=id,name,folder,parentReference`);
+    return j.value.filter(i => i.folder).map(i => ({ nombre: i.name, driveId: i.parentReference.driveId, id: i.id })).sort((a, b) => a.nombre.localeCompare(b.nombre));
+  }
+
+  async function cargar(cli) {
+    const raiz = cli ? { id: cli.id, parentReference: { driveId: cli.driveId } } : await raizCompartida();
     const driveId = raiz.parentReference.driveId;
     const items = await hijos(driveId, raiz.id);
     const dj = items.find(i => i.name.toLowerCase() === 'datos.json');
@@ -97,5 +107,5 @@ window.MP = (() => {
     return j['@microsoft.graph.downloadUrl'];
   }
 
-  return { init, login, logout, cargar, urlPdf, tienePdf, correos: () => correos(), SinAcceso, get cuenta() { return cuenta; } };
+  return { init, login, logout, cargar, esAdmin, clientesAdmin, urlPdf, tienePdf, correos: () => correos(), SinAcceso, get cuenta() { return cuenta; } };
 })();
