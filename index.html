@@ -324,7 +324,7 @@ document.addEventListener('click', async e => {
   finally { setTimeout(() => { b.disabled = false; b.innerHTML = txt; }, 1500); }
 }, true);
 $('#bIngresar').onclick = () => MP.login($('#mail').value.trim());
-$('#mail').onkeydown = e => e.key === 'Enter' && $('#bIngresar').click();
+$('#mail').onkeydown = e => { if (e.key === 'Enter') $('#bIngresar').click(); };
 $('#salir').onclick = e => { e.preventDefault(); MP.logout(); };
 (async () => {
   let cuenta;
