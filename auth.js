@@ -1,0 +1,101 @@
+/* MECATECH · Portal de clientes · ingreso con Microsoft (código por email) y lectura de la carpeta del cliente */
+window.MP = (() => {
+  const C = window.PORTAL_CONFIG;
+  const SCOPES = ['User.Read', 'Files.Read.All'];
+  const GRAPH = 'https://graph.microsoft.com/v1.0';
+  let app, cuenta, pdfs = {};
+
+  class SinAcceso extends Error {}
+
+  async function init() {
+    app = new msal.PublicClientApplication({
+      auth: { clientId: C.clientId, authority: 'https://login.microsoftonline.com/' + C.tenantId, redirectUri: location.origin + location.pathname.replace(/index\.html$/, '') },
+      cache: { cacheLocation: 'localStorage' }
+    });
+    await app.initialize();
+    const r = await app.handleRedirectPromise();
+    cuenta = (r && r.account) || app.getAllAccounts()[0] || null;
+    if (cuenta) app.setActiveAccount(cuenta);
+    return cuenta;
+  }
+
+  const login = email => app.loginRedirect({ scopes: SCOPES, loginHint: email || undefined, prompt: 'select_account' });
+  const logout = () => app.logoutRedirect({ account: cuenta, postLogoutRedirectUri: location.origin + location.pathname.replace(/index\.html$/, '') });
+
+  async function token() {
+    try { return (await app.acquireTokenSilent({ scopes: SCOPES, account: cuenta })).accessToken; }
+    catch (e) { await app.acquireTokenRedirect({ scopes: SCOPES, account: cuenta }); throw new Error('Renovando la sesión…'); }
+  }
+
+  async function g(url) {
+    const r = await fetch(url.startsWith('http') ? url : GRAPH + url, { headers: { Authorization: 'Bearer ' + (await token()) } });
+    if (r.status === 401 || r.status === 403 || r.status === 404) throw new SinAcceso('sin permiso sobre la carpeta (' + r.status + ')');
+    if (!r.ok) throw new Error('Error ' + r.status + ' al leer los datos');
+    return r.json();
+  }
+  async function hijos(driveId, id) {
+    let url = `/drives/${driveId}/items/${id}/children?$top=999`, out = [];
+    while (url) { const j = await g(url); out = out.concat(j.value); url = j['@odata.nextLink']; }
+    return out;
+  }
+
+  async function sha(s) {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+  const b64u = s => btoa(unescape(encodeURIComponent(s))).replace(/=+$/, '').replace(/\//g, '_').replace(/\+/g, '-');
+
+  function correos() {
+    const c = cuenta.idTokenClaims || {};
+    return [...new Set([cuenta.username, c.email, c.preferred_username, ...(c.emails || [])].filter(Boolean).map(x => x.trim().toLowerCase()))];
+  }
+
+  async function descifrar(v, mail) {
+    if (!v.startsWith('enc:')) return [v];
+    const raw = Uint8Array.from(atob(v.slice(4)), c => c.charCodeAt(0));
+    const k = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mecatech-portal-clave|' + mail)), 'AES-GCM', false, ['decrypt']);
+    const txt = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, k, raw.slice(12)));
+    return JSON.parse(txt);
+  }
+
+  async function enlaces() {
+    for (const m of correos()) { const v = C.clientes[await sha(m)]; if (v) return descifrar(v, m); }
+    throw new SinAcceso('el usuario no tiene una carpeta asignada');
+  }
+
+  async function raizCompartida() {
+    let ult;
+    for (const link of await enlaces()) {
+      try {
+        const r = await fetch(`${GRAPH}/shares/u!${b64u(link)}/driveItem`, { headers: { Authorization: 'Bearer ' + (await token()), Prefer: 'redeemSharingLinkIfNecessary' } });
+        if (r.ok) return r.json();
+        ult = new SinAcceso('sin permiso sobre la carpeta (' + r.status + ')');
+      } catch (e) { ult = e; }
+    }
+    throw ult || new SinAcceso('sin carpeta');
+  }
+
+  async function cargar() {
+    const raiz = await raizCompartida();
+    const driveId = raiz.parentReference.driveId;
+    const items = await hijos(driveId, raiz.id);
+    const dj = items.find(i => i.name.toLowerCase() === 'datos.json');
+    if (!dj) throw new Error('La carpeta todavía no tiene datos.json');
+    const datos = await (await fetch(dj['@microsoft.graph.downloadUrl'])).json();
+    const carp = items.find(i => i.folder && i.name.toLowerCase() === 'informes');
+    const lista = carp ? await hijos(driveId, carp.id) : items;
+    pdfs = {};
+    lista.filter(i => /\.pdf$/i.test(i.name)).forEach(i => (pdfs[i.name.normalize('NFC')] = { driveId, id: i.id }));
+    return datos;
+  }
+
+  const tienePdf = n => !!pdfs[n.normalize('NFC')];
+  async function urlPdf(n) {
+    const p = pdfs[n.normalize('NFC')];
+    if (!p) throw new Error('el informe no está en la carpeta');
+    const j = await g(`/drives/${p.driveId}/items/${p.id}`);
+    return j['@microsoft.graph.downloadUrl'];
+  }
+
+  return { init, login, logout, cargar, urlPdf, tienePdf, correos: () => correos(), SinAcceso, get cuenta() { return cuenta; } };
+})();
