@@ -139,6 +139,7 @@ button.btn.sec{border:0;cursor:pointer;font:inherit}
 .ck{border-collapse:collapse;font-size:13px;min-width:820px}.ck th{font-size:11px;text-transform:none;letter-spacing:0;text-align:center;white-space:nowrap}.ck th:first-child,.ck th:nth-child(2){text-align:left}
 .ckc{text-align:center}.ckd{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;color:#fff;font-size:12px;font-weight:900}
 .matriz .cm{line-height:1.3}
+.fanios{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 14px}.fanios span{font-size:13px;color:#5b6b82;font-weight:600;margin-right:4px}.fanios button{border:1px solid #d5dce8;background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:600;color:#33445e;cursor:pointer}.fanios button.on{background:#1f3b63;border-color:#1f3b63;color:#fff}.mes .ml small{color:#8a97ab;font-size:10px}
 </style>
 </head>
 <body>
@@ -399,12 +400,13 @@ function facturas() {
   const km = Object.keys(meses).sort(), mx = Math.max(1, ...km.map(k => meses[k].pag + meses[k].pen));
   const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   const barrasMes = `<div class="mes">${km.map(k => { const o = meses[k], h = v => (v / mx * 100).toFixed(1) + '%';
-    return `<div class="mc" title="${MES[+k.slice(5) - 1]} ${k.slice(0, 4)}: ${fARS(o.pag + o.pen)}${o.pen ? ' (pendiente ' + fARS(o.pen) + ')' : ''}"><div class="mv">${fM(o.pag + o.pen)}</div><div class="mb">${o.pen ? `<i class="pe" style="height:${h(o.pen)}"></i>` : ''}${o.pag ? `<i class="pa" style="height:${h(o.pag)}"></i>` : ''}</div><div class="ml">${MES[+k.slice(5) - 1]}</div></div>`; }).join('')}</div>`;
+    return `<div class="mc" title="${MES[+k.slice(5) - 1]} ${k.slice(0, 4)}: ${fARS(o.pag + o.pen)}${o.pen ? ' (pendiente ' + fARS(o.pen) + ')' : ''}"><div class="mv">${fM(o.pag + o.pen)}</div><div class="mb">${o.pen ? `<i class="pe" style="height:${h(o.pen)}"></i>` : ''}${o.pag ? `<i class="pa" style="height:${h(o.pag)}"></i>` : ''}</div><div class="ml">${MES[+k.slice(5) - 1]}${filFac.anio ? '' : ` <small>${k.slice(2, 4)}</small>`}</div></div>`; }).join('')}</div>`;
   const q = norm(filFac.q);
   const lista = FAC.filter(f => (!filFac.anio || f.fecha.startsWith(filFac.anio)) && (!filFac.est || f.estado === filFac.est) &&
     (!q || q.split(/\s+/).every(w => norm([f.numero, f.tipo, f.localidad, conceptoFac(f), f.estado, fFecha(f.fecha), ...(f.trabajos || []), ...(f.trabajos || []).map(id => (T.find(t => t.id === id) || {}).maquina)].join(' ')).includes(w))))
     .sort((a, b) => b.fecha.localeCompare(a.fecha));
   $('#vFacturas').innerHTML = `
+    <div class="fanios"><span>Año:</span>${[['', 'Todos'], ...anios.map(a => [a, a])].map(([v, t]) => `<button data-a="${v}" class="${(filFac.anio || '') === v ? 'on' : ''}">${t}</button>`).join('')}</div>
     <div class="kpis fk">
       <div class="card kpi"><div class="l">Facturado${filFac.anio ? ' ' + filFac.anio : ''}</div><div class="n">${fM(tot)}</div><div class="s">${base.length} comprobantes · ≈ US$ ${Math.round(usd).toLocaleString('es-AR')} netos</div></div>
       <div class="card kpi"><div class="l">Pagado</div><div class="n ok">${fM(tPag)}</div><div class="s"><span class="pbar"><i style="width:${tot ? (tPag / tot * 100).toFixed(1) : 0}%"></i></span>${tot ? Math.round(tPag / tot * 100) : 0} % del total</div></div>
@@ -412,7 +414,7 @@ function facturas() {
       <div class="card kpi"><div class="l">Plazo promedio de pago</div><div class="n">${plazo != null ? plazo + ' <small>días</small>' : '–'}</div><div class="s">desde la emisión hasta el cobro${plazos.length ? ' · ' + plazos.length + ' facturas' : ''}</div></div>
     </div>
     <div class="grid2 fg">
-      <div class="card"><h2>Facturación por mes <small>total con IVA</small></h2>
+      <div class="card"><h2>Facturación por mes <small>total con IVA${filFac.anio ? ' · ' + filFac.anio : ' · todos los años'}</small></h2>
         <div class="leyenda"><span><i style="background:#2f6fc4"></i>Pagado</span><span><i style="background:#fbb315"></i>Pendiente</span></div>${barrasMes}</div>
       <div class="card"><h2>Inversión por implemento <small>servicios facturados, en US$ netos</small></h2>
         ${Object.keys(inv).length ? `<table class="inv"><tr><th></th><th>Máquinas</th><th>Total</th><th>Por máquina</th></tr>${SERVICIOS.filter(sv => inv[sv]).map(sv => `<tr><td><i style="background:${COLSV[sv]}"></i>${sv}</td><td>${inv[sv].ids.size}</td><td>US$ ${Math.round(inv[sv].usd).toLocaleString('es-AR')}</td><td><b>US$ ${Math.round(inv[sv].usd / inv[sv].ids.size).toLocaleString('es-AR')}</b></td></tr>`).join('')}</table>
@@ -420,7 +422,6 @@ function facturas() {
     </div>
     <div class="card"><div class="infh"><h2>Comprobantes <small>${lista.length} de ${FAC.length}</small></h2>
       <div class="ffac"><input id="qFac" type="search" placeholder="🔍 Buscar N°, trabajo (C26-235), máquina, concepto…" value="${esc(filFac.q)}">
-        <select id="aFac"><option value="">Todos los años</option>${anios.map(a => `<option ${a === filFac.anio ? 'selected' : ''}>${a}</option>`).join('')}</select>
         <span class="vista">${[['', 'Todas'], ['pendiente', 'Pendientes'], ['pagada', 'Pagadas']].map(([v, t]) => `<button data-e="${v}" class="${filFac.est === v ? 'on' : ''}">${t}</button>`).join('')}</span></div></div>
       <div style="overflow-x:auto"><table class="tfac"><tr><th>Fecha</th><th>Comprobante</th><th>Concepto</th><th style="text-align:right">Importe</th><th>Estado</th></tr>
       ${lista.map(f => `<tr class="${f.estado === 'anulada' ? 'anul' : ''}"><td>${fFecha(f.fecha)}</td><td><b>${esc(f.numero)}</b></td>
@@ -429,7 +430,7 @@ function facturas() {
         <td>${estFac(f)}${f.estado === 'pagada' && f.pago ? `<div class="serv">${dEntre(f.fecha, f.pago)} días${f.medio && f.medio.length ? ' · ' + f.medio.join(' + ') : ''}</div>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="vacio">No hay comprobantes con estos filtros.</td></tr>'}</table></div>
       <p class="mini">Importes en pesos con IVA. Ante cualquier diferencia, escribinos y lo revisamos.</p></div>`;
   let tq; $('#qFac').oninput = e => { clearTimeout(tq); tq = setTimeout(() => { filFac.q = e.target.value; const pos = e.target.selectionStart; facturas(); const i = $('#qFac'); i.focus(); i.setSelectionRange(pos, pos); }, 200); };
-  $('#aFac').onchange = e => { filFac.anio = e.target.value; facturas(); };
+  document.querySelectorAll('.fanios button').forEach(b => (b.onclick = () => { filFac.anio = b.dataset.a; facturas(); }));
   document.querySelectorAll('.ffac .vista button').forEach(b => (b.onclick = () => { filFac.est = b.dataset.e; facturas(); }));
   document.querySelectorAll('[data-inf2]').forEach(a => (a.onclick = e => { e.preventDefault(); informe(T.find(t => t.id === a.dataset.inf2)); }));
 }
