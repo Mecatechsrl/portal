@@ -76,6 +76,62 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f6f8fc}
 button.btn.sec{border:0;cursor:pointer;font:inherit}
 .top .adm{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;opacity:.95}
 .top .adm select{font:inherit;font-size:14px;padding:6px 10px;border-radius:8px;border:0;max-width:260px}
+.franja{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;color:var(--gris);font-size:14px;margin:0 2px 12px}
+.franja>b{color:var(--oscuro);font-size:16px}.franja span b{color:var(--oscuro)}
+.tarjs{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;margin-bottom:18px}
+.tarj{border-top:5px solid var(--c);padding:14px 16px 12px;display:flex;flex-direction:column;gap:6px;transition:.15s}
+.tarj.click3{cursor:pointer}.tarj.click3:hover{box-shadow:0 4px 14px #1f386426;transform:translateY(-1px)}
+.tarj.sel{outline:2px solid var(--c);outline-offset:-1px;background:linear-gradient(#fff,#fff) padding-box}
+.tarj.vacia{opacity:.6;background:#f7f9fc;box-shadow:none}
+.tt1{display:flex;align-items:baseline;gap:8px;padding-bottom:8px;margin-bottom:2px;border-bottom:1px solid #eef1f6;font-weight:800;color:var(--c);font-size:15px;text-transform:uppercase;letter-spacing:.3px}.tt1 span{min-width:0}
+.tt1 b{font-size:34px;font-weight:900;line-height:1;letter-spacing:-.5px}
+.th{font-size:30px;font-weight:900;color:var(--oscuro);line-height:1.05;margin-top:4px}.th small{font-size:14px;font-weight:700;color:var(--gris)}
+.tl2{font-size:12.5px;color:var(--gris);margin-top:-2px}
+.tv{color:var(--gris);font-size:14px;padding:16px 0}
+.seg{display:flex;gap:2px;height:12px;margin-top:6px}.seg i{border-radius:3px;min-width:4px}
+.segl{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;color:var(--gris)}.segl i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.tx{font-size:12.5px;color:#444;border-top:1px dashed #e2e6ee;padding-top:6px;margin-top:2px}
+.tc{font-size:12px;color:var(--gris)}
+.tf{margin-top:auto;padding-top:4px;font-size:12.5px;font-weight:700;color:var(--c)}
+.ret{margin-bottom:18px}.ret h2{margin-bottom:6px}
+.calc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#f4f7fb;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.calc input[type=range]{flex:1 1 160px;max-width:280px;accent-color:var(--azul)}.calc .vista{background:#e4eaf3}
+.rets{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.rt{border:1px solid var(--borde);border-left:5px solid var(--c);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.rt1{font-size:14px;color:var(--gris)}.rt1 b{color:var(--c);text-transform:uppercase;letter-spacing:.3px}.rt1 .badge{margin-left:6px}
+.rtx{display:flex;align-items:center;gap:14px;font-size:14px;line-height:1.35}.rtx .big{font-size:40px;font-weight:900;color:var(--oscuro);white-space:nowrap;line-height:1}.rtx .big small{font-size:18px;color:var(--gris)}
+.rtbar{display:flex;gap:2px;height:12px}.rtbar i{border-radius:3px;min-width:4px}.rtbar .c{background:#9aa6ba}.rtbar .b{background:var(--c)}
+.rtl{display:flex;gap:12px;font-size:12px;color:var(--gris);margin-top:-4px}.rtl i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.rtd{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px dashed #e2e6ee;padding-top:8px}
+.rtd div{display:flex;flex-direction:column;font-size:12px;color:var(--gris)}.rtd b{font-size:15px;color:var(--oscuro)}.rtd em{font-style:normal;font-size:11.5px;line-height:1.3}
+.rtm{width:100%;border-collapse:collapse;font-size:13px}.rtm th{font-size:11px;color:var(--gris);text-align:left;font-weight:600;padding:4px 6px;text-transform:uppercase}.rtm td:nth-child(3),.rtm td:nth-child(4){white-space:nowrap}.rtm td{padding:6px;border-top:1px solid #eef1f6;vertical-align:top}.rtm a{color:var(--oscuro);font-weight:700;text-decoration:none}.nota{line-height:1.4;margin:6px 0 0}
+.rtf{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.resinf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#f4f7fb;border-radius:10px;padding:10px 12px;margin:4px 0 12px;font-size:14px}.resinf b{color:var(--oscuro);margin-right:4px}
+@media(max-width:640px){.rtd{grid-template-columns:1fr 1fr}.rtx .big{font-size:32px}}
+.fk .kpi .l{font-weight:700}.fk .n small{font-size:14px;color:var(--gris)}.n.ok{color:#0a7d1c}.n.wa{color:#b07400}.kp{border-top:4px solid #fbb315}
+.pbar{display:block;height:8px;background:#e8edf5;border-radius:4px;margin:4px 0 4px;overflow:hidden}.pbar i{display:block;height:100%;background:#2f6fc4;border-radius:4px}
+.fg{margin-bottom:16px;gap:16px}
+.mes{display:flex;align-items:flex-end;gap:6px;height:190px;padding-top:6px}.mc{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;min-width:0}
+.mb{flex:1;width:70%;max-width:44px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}.mb i{display:block;border-radius:4px 4px 0 0;min-height:3px}.mb .pa{background:#2f6fc4}.mb .pe{background:#fbb315}.mb .pe+.pa{border-radius:0}
+.mv{font-size:11px;color:#444;white-space:nowrap;margin-bottom:3px}.ml{font-size:12px;color:var(--gris);margin-top:4px}
+.inv{width:100%;border-collapse:collapse;font-size:14px}.inv th{font-size:12px;color:var(--gris);text-align:left;font-weight:600;padding:4px 6px}.inv td{padding:8px 6px;border-top:1px solid #eef1f6}.inv td i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.ffac{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ffac input{font:inherit;font-size:14px;padding:7px 11px;border:1px solid var(--borde);border-radius:9px;min-width:250px}.ffac select{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--borde);border-radius:9px;background:#fff}
+.tfac{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.tfac th{font-size:12px;color:var(--gris);text-align:left;text-transform:uppercase;letter-spacing:.3px;padding:8px;border-bottom:1px solid var(--borde)}.tfac td{padding:10px 8px;border-bottom:1px solid #eef1f6;vertical-align:top}
+.tfac td:nth-child(2),.tfac td:first-child{white-space:nowrap}.tfac .imp{text-align:right;font-weight:700;white-space:nowrap}.tfac .imp .serv{font-weight:400}.tfac tr.anul td{opacity:.5;text-decoration:line-through}.tfac tr.anul td:last-child{text-decoration:none}
+.tids{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.tids a,.tids span{font-size:11.5px;background:#eef2f8;border-radius:6px;padding:1px 6px;color:var(--azul);text-decoration:none}.tids a:hover{background:#dce5f3}
+@media(max-width:640px){.ffac input{min-width:0;flex:1 1 100%}.mv{font-size:9px}}
+.gauge{display:block;margin-top:4px;max-width:320px}
+@media(max-width:640px){
+ .top{padding:8px 12px;gap:10px}.top img{height:26px}.top .t{font-size:14px;padding-left:10px}.top .t small{font-size:11px}
+ .top .user{font-size:11px;max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .top .adm{order:9;flex-basis:100%;justify-content:flex-start}
+ main{padding:12px!important}.filtros{gap:8px}.filtros select{flex:1 1 46%;min-width:0;font-size:14px}
+ .chip{padding:5px 10px;font-size:13px}.tabs button{padding:8px 10px}.prox{display:none}
+ .franja{font-size:13px;gap:2px 12px}.th{font-size:26px}
+}
+.infh{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.vista{display:flex;background:#eef2f8;border-radius:10px;padding:3px}.vista button{border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--gris);padding:6px 12px;border-radius:8px;cursor:pointer}
+.vista button.on{background:#fff;color:var(--oscuro);box-shadow:0 1px 3px #1f386426}
 .mini{font-size:12px;color:var(--gris)}
 .mfondo{position:fixed;inset:0;background:#0006;z-index:60}.mbox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:61;width:min(440px,92vw)}
 .matriz td,.matriz th{border:1px solid #e6eaf1}.celda{text-align:center;min-width:120px;padding:8px}.click2{cursor:pointer}.click2:hover{outline:2px solid var(--azul);outline-offset:-2px}.cn{font-size:20px;font-weight:900;color:var(--oscuro)}.cm{font-size:12px;color:#444}
@@ -120,13 +176,12 @@ button.btn.sec{border:0;cursor:pointer;font:inherit}
     </div>
     <nav class="tabs">
       <button data-t="resumen" class="on">Resumen</button>
-      <button data-t="maquinas">Máquinas</button>
       <button data-t="informes">Informes</button>
-      <button disabled title="Próximamente">Facturas y pagos · próximamente</button>
+      <button data-t="facturas" id="tabFac">Facturas y pagos</button>
     </nav>
     <div id="vResumen"></div>
-    <div id="vMaquinas" class="oculto"></div>
     <div id="vInformes" class="oculto"></div>
+    <div id="vFacturas" class="oculto"></div>
   </main>
 </section>
 <script src="msal-browser.min.js?v=1"></script>
@@ -135,11 +190,13 @@ button.btn.sec{border:0;cursor:pointer;font:inherit}
 <script>
 {
 let T = [];
+let RES = [];
+let FAC = [];
 const SERVICIOS = ['Cosechadoras', 'Sembradoras', 'Pulverizadoras', 'Fertilizadoras', 'Labranza'];
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const f1 = x => (Math.round(x * 10) / 10).toLocaleString('es-AR');
-const fFecha = s => s ? s.split('-').reverse().join('/') : 'Campaña';
+const fFecha = s => s ? s.split('-').reverse().join('/') : 'Sin fecha';
 const EST = { C: ['b-good', '✔ Conforme'], PC: ['b-warn', '! Parcialmente conforme'], NC: ['b-crit', '✖ No conforme'] };
 const ESTc = { C: '#0aac23', PC: '#fbb315', NC: '#dc3c3d' };
 const cvCat = cv => cv < 10 ? ['b-good', 'Muy bueno'] : cv <= 20 ? ['b-good', 'Aceptable'] : cv <= 25 ? ['b-warn', 'Regular'] : ['b-crit', 'No aceptable'];
@@ -170,6 +227,7 @@ function informe(t) {
   m.innerHTML = `<div class="mfondo"></div><div class="mbox card"><h2>${esc(t.id)} · ${esc(t.maquina)}</h2>
     <p class="mini">${t.servicio}${t.cultivo ? ' · ' + esc(t.cultivo) : ''} · ${fFecha(t.fecha)} · ${esc(t.resp)}</p>
     <p>${badge(t)}</p>${det ? `<p class="mini">${esc(det)}</p>` : ''}
+    ${(() => { const f = FAC.find(x => x.estado !== 'anulada' && (x.trabajos || []).includes(t.id)); return f ? `<p class="mini">Factura <b>${esc(f.numero)}</b> del ${fFecha(f.fecha)} · ${estFac(f)}</p>` : ''; })()}
     <p class="mini" style="margin-top:12px">Informe${t.pdfs.length > 1 ? 's' : ''}:</p>
     ${t.pdfs.map(p => `<div style="margin:6px 0"><button class="btn sec" data-pdf="${esc(p)}">⬇ ${esc(p.replace(/\.pdf$/i, ''))}</button></div>`).join('')}
     <button class="btn sec" id="mCerrar">Cerrar</button></div>`;
@@ -196,38 +254,183 @@ function metrica(sv, l) {
   if (sv === 'Fertilizadoras') return `CV final prom. ${f1(l.reduce((s, t) => s + t.cv, 0) / l.length)} %<br>ancho prom. ${f1(l.reduce((s, t) => s + (t.ancho || 0), 0) / l.length)} m`;
   return `${l.length} revisado(s)`;
 }
-function matriz() {
-  const base = T.filter(t => busca(t) && (!fil.resp || t.resp === fil.resp));
-  const camps = [...new Set(T.map(t => t.campana))].sort();
-  const COL = { Cosechadoras: ['#d6e6fb', '#2f6fc4'], Sembradoras: ['#d5efd9', '#2e8b45'], Pulverizadoras: ['#f8d7d7', '#c23b3b'], Fertilizadoras: ['#ecdcc8', '#8a5a2b'], Labranza: ['#e4ddf3', '#6a4fb0'] };
-  const maxN = Math.max(1, ...SERVICIOS.flatMap(sv => camps.map(c => base.filter(t => t.servicio === sv && t.campana === c).length)));
-  let h = `<div class="card" style="margin-bottom:16px"><h2>Resumen por campaña y tipo de implemento <small>tocá una celda para ver el detalle</small></h2>
-    <div style="overflow-x:auto"><table class="matriz"><tr><th>Implemento</th>${camps.map(c => `<th style="text-align:center">${c}</th>`).join('')}${camps.length > 1 ? '<th style="text-align:center">Total</th>' : ''}</tr>`;
-  SERVICIOS.forEach(sv => {
-    const fila = base.filter(t => t.servicio === sv);
-    h += `<tr><td style="border-left:6px solid ${COL[sv][1]}"><b>${sv}</b></td>`;
-    camps.forEach(c => {
-      const l = fila.filter(t => t.campana === c);
-      h += `<td class="celda ${l.length ? 'click2' : ''}" data-sv="${sv}" data-c="${c}" style="background:${l.length ? COL[sv][0] : '#fafbfd'}">${l.length ? `<div class="cn">${l.length}</div><div class="cm">${metrica(sv, l)}</div>` : '<span class="mini">–</span>'}</td>`;
-    });
-    if (camps.length > 1) h += `<td class="celda" style="background:#f3f5f9"><div class="cn">${fila.length || '–'}</div><div class="cm">${metrica(sv, fila)}</div></td>`;
-    h += '</tr>';
-  });
-  return h + '</table></div></div>';
+const COLSV = { Cosechadoras: '#2f6fc4', Sembradoras: '#2e8b45', Pulverizadoras: '#c23b3b', Fertilizadoras: '#8a5a2b', Labranza: '#6a4fb0' };
+const prom = (l, f) => l.length ? l.reduce((s, t) => s + f(t), 0) / l.length : null;
+function segBar(segs) {
+  const tot = segs.reduce((s, x) => s + x.n, 0) || 1;
+  return `<div class="seg">${segs.filter(x => x.n).map(x => `<i style="flex:${x.n};background:${x.col}" title="${x.lab}: ${x.n}"></i>`).join('')}</div>
+    <div class="segl">${segs.map(x => `<span><i style="background:${x.col}"></i>${x.n} ${x.lab}</span>`).join('')}</div>`;
 }
-
+function gaugeCV(ini, finv) {
+  const W = 260, x = v => 8 + (W - 16) * Math.min(v, 40) / 40;
+  const b = [[0, 10, '#d7f0db'], [10, 20, '#e8f5e9'], [20, 25, '#fff0c7'], [25, 40, '#fbdfdf']];
+  let g = `<svg viewBox="0 0 ${W} 46" width="100%" class="gauge" role="img" aria-label="CV inicial ${ini == null ? 'sin dato' : f1(ini) + ' %'}, final ${f1(finv)} %">`;
+  b.forEach(([a, c, col]) => (g += `<rect x="${x(a)}" y="9" width="${x(c) - x(a) - 2}" height="16" rx="3" fill="${col}"/>`));
+  [10, 20, 25].forEach(v => (g += `<text x="${x(v) - 1}" y="41" text-anchor="middle" font-size="11" fill="#777">${v}</text>`));
+  if (ini != null) g += `<line x1="${x(ini)}" y1="17" x2="${x(finv) + (ini > finv ? 9 : -9)}" y2="17" stroke="#7d8aa0" stroke-width="2" marker-end="url(#fl)"/><circle cx="${x(ini)}" cy="17" r="7" fill="#9aa6ba" stroke="#fff" stroke-width="2"><title>MECATECH · Portal de clientes</title></circle>`;
+  g += `<circle cx="${x(finv)}" cy="17" r="8" fill="var(--despues)" stroke="#fff" stroke-width="2"><title>MECATECH · Portal de clientes</title></circle><defs><marker id="fl" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#7d8aa0"/></marker></defs></svg>`;
+  return g;
+}
+function tarjeta(sv, l, camps, sel) {
+  const vacio = !l.length;
+  let cuerpo = '';
+  if (vacio) cuerpo = `<div class="tv">Sin evaluaciones${fil.camp ? ' en la campaña ' + fil.camp : ''}</div>`;
+  else if (sv === 'Cosechadoras') {
+    const a = l.filter(ajust), con = a.filter(t => !t.una), mejor = [...a].sort((x, y) => y.usd - x.usd)[0];
+    cuerpo = a.length ? `<div class="th">US$ ${f1(prom(a, t => t.usd))}<small>/ha</small></div><div class="tl2">recuperado en promedio por el ajuste</div>
+      ${segBar([{ n: con.length, col: 'var(--despues)', lab: 'con ajuste' }, { n: a.length - con.length, col: '#b9c3d3', lab: 'sin ajuste (US$ 0)' }])}
+      ${mejor && mejor.usd > 0 ? `<div class="tx">Mayor recupero: <b>+US$ ${f1(mejor.usd)}/ha</b> · ${esc(mejor.maquina)}</div>` : ''}` : `<div class="tv">Ver informes</div>`;
+  } else if (sv === 'Sembradoras' || sv === 'Pulverizadoras' || sv === 'Labranza') {
+    const n = k => l.filter(t => t.general === k).length, ev = l.filter(t => t.general).length;
+    const segs = [{ n: n('C'), col: ESTc.C, lab: 'conformes' }];
+    if (n('PC')) segs.push({ n: n('PC'), col: ESTc.PC, lab: 'parciales' });
+    segs.push({ n: n('NC'), col: ESTc.NC, lab: 'no conformes' });
+    let obs = '';
+    if (sv === 'Sembradoras') {
+      const c = {}; l.forEach(t => Object.entries(t.checklist || {}).forEach(([k, v]) => v !== 'C' && (c[k] = (c[k] || 0) + 1)));
+      const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
+      if (top) obs = `<div class="tx">Más observado: <b>${esc(top[0])}</b> (${top[1]} de ${l.length})</div>`;
+    }
+    cuerpo = ev ? `<div class="th">${Math.round(n('C') / ev * 100)} %<small> conformes</small></div><div class="tl2">${n('C')} de ${ev} en condiciones de trabajar</div>${segBar(segs)}${obs}` : `<div class="tv">Ver informes</div>`;
+  } else if (sv === 'Fertilizadoras') {
+    const cf = prom(l, t => t.cv), li = l.filter(t => t.cv_ini != null), ci = prom(li, t => t.cv_ini), ok = l.filter(t => t.cv <= 20).length;
+    cuerpo = `<div class="th">${f1(cf)} %<small> CV final</small></div><div class="tl2">${ci != null ? `promedio · venía de ${f1(ci)} %` : 'promedio'}</div>${gaugeCV(ci, cf)}
+      <div class="tx"><b>${ok} de ${l.length}</b> con CV aceptable (≤ 20 %) · ancho prom. <b>${f1(prom(l, t => t.ancho || 0))} m</b></div>`;
+  }
+  const porCamp = camps.length > 1 && !vacio ? `<div class="tc">${camps.map(c => `${c}: <b>${l.filter(t => t.campana === c).length}</b>`).join(' · ')}</div>` : '';
+  return `<div class="card tarj ${vacio ? 'vacia' : 'click3'} ${sel === sv ? 'sel' : ''}" data-sv="${sv}" style="--c:${COLSV[sv]}">
+    <div class="tt1">${vacio ? '' : `<b>${l.length}</b>`}<span>${l.length === 1 ? sv.replace(/s$/, '').replace(/ora$/, 'ora') : sv}</span></div>${cuerpo}${porCamp}
+    ${vacio ? '' : `<div class="tf">${sel === sv ? '✓ Mostrando detalle · tocá para ver todo' : 'Ver detalle ↓'}</div>`}</div>`;
+}
+const fUSD = x => 'US$ ' + Math.round(x).toLocaleString('es-AR');
+let calc = { ha: 300, frac: 0.5 };
+let verMaq = '';
+const recDe = t => t.servicio === 'Cosechadoras' ? t.usd : t.rec_usd;
+function retorno() {
+  const d = datos().filter(t => recDe(t) != null && t.costo_usd);
+  const svs = SERVICIOS.filter(sv => d.some(t => t.servicio === sv));
+  if (!svs.length) return '';
+  const med = a => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+  return `<div class="card ret"><h2>Retorno del servicio <small>recupero de cada máquina frente a lo que costó su revisión</small></h2>
+    <div class="calc">Si cada máquina trabaja <b><output id="cHa">${calc.ha.toLocaleString('es-AR')}</output> ha</b>
+      <input type="range" id="rHa" min="100" max="2000" step="50" value="${calc.ha}" aria-label="Hectáreas por máquina">
+      y se mantiene <span class="vista"><button data-f="1" class="${calc.frac === 1 ? 'on' : ''}">todo el recupero</button><button data-f="0.5" class="${calc.frac === 0.5 ? 'on' : ''}">la mitad</button></span></div>
+    <div class="rets">${svs.map(sv => {
+      const l = d.filter(t => t.servicio === sv), costo = l.reduce((a, t) => a + t.costo_usd, 0), sumRec = l.reduce((a, t) => a + recDe(t), 0);
+      const ben = sumRec * calc.ha * calc.frac, rel = ben / costo, relT = rel >= 10 ? Math.round(rel).toLocaleString('es-AR') : f1(rel);
+      const con = l.filter(t => recDe(t) > 0), has = con.map(t => t.costo_usd / recDe(t));
+      const lim = 100, bajo = has.filter(h => h <= lim).length;
+      const res = RES.find(r => r.servicio === sv && r.pdf && (!fil.camp || r.campana === fil.camp));
+      const medido = sv === 'Cosechadoras';
+      const kg = medido ? l.reduce((a, t) => a + Math.max(0, (t.antes || 0) - (t.despues || 0)), 0) / l.length : l.reduce((a, t) => a + (t.rec_kg || 0), 0) / l.length;
+      const filas = [...l].sort((a, b) => (recDe(b) > 0) - (recDe(a) > 0) || (a.costo_usd / (recDe(a) || 1e-9)) - (b.costo_usd / (recDe(b) || 1e-9)));
+      return `<div class="rt" style="--c:${COLSV[sv]}">
+        <div class="rt1"><b>${sv}</b> · ${l.length} máquinas <span class="badge ${medido ? 'b-good' : 'b-neu'}">${medido ? 'recupero medido' : 'recupero estimado'}</span></div>
+        <div class="rtx"><div class="big">${relT} <small>a 1</small></div><div>por cada <b>US$ 1</b> invertido en el servicio vuelven <b>US$ ${relT}</b><br><span class="mini">beneficio ${fUSD(ben)} · costo ${fUSD(costo)}</span></div></div>
+        <div class="rtbar" title="Beneficio frente al costo"><i class="c" style="flex:1"></i><i class="b" style="flex:${Math.min(rel, 200)}"></i></div>
+        <div class="rtl"><span><i style="background:#9aa6ba"></i>costo</span><span><i style="background:var(--c)"></i>beneficio</span></div>
+        <div class="rtd">
+          <div><span>Costo del servicio</span><b>${fUSD(costo)}</b><em>${fUSD(costo / l.length)} por máquina, según facturas</em></div>
+          <div><span>Recupero promedio</span><b>US$ ${f1(sumRec / l.length)}/ha</b><em>${f1(kg)} kg/ha${medido ? ' · medido antes y después del ajuste' : ' de maíz · al corregir lo observado'}</em></div>
+          <div><span>El servicio se paga con</span><b>${has.length ? f1(med(has)) + ' ha' : '–'}</b><em>${has.length ? `mediana · ${bajo} de ${l.length} se pagan con menos de ${lim} ha` : 'sin recupero'}</em></div>
+        </div>
+        <div class="rtf"><a href="#" class="mini" data-vm="${sv}">${verMaq === sv ? '▲ Ocultar' : '▼ Ver'} cada máquina</a>${res ? `<button class="btn sec" data-pdf="${esc(res.pdf)}">⬇ Informe resumen</button>` : ''}</div>
+        ${verMaq === sv ? `<table class="rtm"><tr><th>Máquina</th><th>Recupero</th><th>Costo</th><th>Se paga con</th></tr>${filas.map(t => { const r = recDe(t);
+          return `<tr><td><a href="#" data-inf2="${t.id}">${esc(t.maquina)}</a><div class="serv">${t.id} · ${esc(t.resp)}</div></td><td>${r > 0 ? 'US$ ' + f1(r) + '/ha' : '<span class="mini">sin recupero</span>'}${!medido && t.rec_det ? `<div class="serv">${t.rec_det.temporal ? 'emergencia −' + f1(t.rec_det.temporal) + ' %' : ''}${t.rec_det.temporal && t.rec_det.dosificador ? ' · ' : ''}${t.rec_det.dosificador ? 'dosificador −' + f1(t.rec_det.dosificador) + ' %' : ''}</div>` : ''}</td><td>${fUSD(t.costo_usd)}</td><td><b>${r > 0 ? f1(t.costo_usd / r) + ' ha' : '–'}</b></td></tr>`; }).join('')}</table>
+          ${medido ? '' : `<p class="mini nota">Estimación con las curvas de respuesta de MECATECH (Tourn y col., 2025) para maíz de 6.500 kg/ha a 181 US$/t. Control de profundidad no conforme: 20 % de plantas con 7 días de retraso (−7,9 %); parcialmente conforme: 10 % (−4 %). Dosificador: singulación y CV medidos en siembra o, si sólo hubo revisión estática, 92 % (no conforme) y 94 % (parcial) de singulación.</p>`}` : ''}
+      </div>`; }).join('')}</div></div>`;
+}
+function enlRetorno() {
+  const r = $('#rHa'); if (!r) return;
+  r.oninput = () => { calc.ha = +r.value; const y = scrollY; const el = document.querySelector('.ret'); el.outerHTML = retorno(); enlRetorno(); scrollTo(0, y); };
+  document.querySelectorAll('.calc .vista button').forEach(b => (b.onclick = () => { calc.frac = +b.dataset.f; const el = document.querySelector('.ret'); el.outerHTML = retorno(); enlRetorno(); }));
+  document.querySelectorAll('[data-vm]').forEach(x => (x.onclick = e => { e.preventDefault(); verMaq = verMaq === x.dataset.vm ? '' : x.dataset.vm; const el = document.querySelector('.ret'); el.outerHTML = retorno(); enlRetorno(); }));
+  document.querySelectorAll('.ret [data-inf2]').forEach(x => (x.onclick = e => { e.preventDefault(); informe(T.find(t => t.id === x.dataset.inf2)); }));
+}
+const fARS = x => '$ ' + Math.round(x).toLocaleString('es-AR');
+const fM = x => Math.abs(x) >= 1e6 ? '$ ' + (x / 1e6).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + ' M' : fARS(x);
+const dEntre = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+const SVLET = { C: 'Cosechadoras', S: 'Sembradoras', F: 'Fertilizadoras', P: 'Pulverizadoras', L: 'Labranza' };
+function estFac(f) {
+  if (f.estado === 'pagada') return `<span class="badge b-good">✔ Pagada${f.pago ? ' el ' + fFecha(f.pago) : ''}</span>`;
+  if (f.estado === 'pendiente') return `<span class="badge b-warn">● Pendiente · ${f.dias} días</span>`;
+  if (f.estado === 'anulada') return `<span class="badge b-neu">Anulada</span>`;
+  return `<span class="badge b-crit">${esc(f.estado)}</span>`;
+}
+function conceptoFac(f) {
+  const sv = [...new Set((f.trabajos || []).map(id => SVLET[id[0]]).filter(Boolean))];
+  return (sv.length ? sv.join(' y ') : (f.tipo || '')) + (f.comp && f.comp.startsWith('NC') ? ' · nota de crédito' : '');
+}
+let filFac = { q: '', est: '', anio: '' };
+function facturas() {
+  const vig = FAC.filter(f => f.estado !== 'anulada');
+  const anios = [...new Set(FAC.map(f => f.fecha.slice(0, 4)))].sort().reverse();
+  const base = vig.filter(f => !filFac.anio || f.fecha.startsWith(filFac.anio));
+  const tot = base.reduce((s, f) => s + f.total, 0), usd = base.reduce((s, f) => s + (f.usd || 0), 0);
+  const pag = base.filter(f => f.estado === 'pagada'), pen = base.filter(f => f.estado === 'pendiente');
+  const tPag = pag.reduce((s, f) => s + f.total, 0), tPen = pen.reduce((s, f) => s + f.total, 0);
+  const plazos = pag.filter(f => f.pago).map(f => dEntre(f.fecha, f.pago));
+  const plazo = plazos.length ? Math.round(plazos.reduce((a, b) => a + b, 0) / plazos.length) : null;
+  const maxDias = pen.length ? Math.max(...pen.map(f => f.dias || 0)) : 0;
+  // inversión por implemento (servicios con trabajos vinculados)
+  const inv = {};
+  base.filter(f => (f.trabajos || []).length).forEach(f => {
+    const por = f.usd / f.trabajos.length;
+    f.trabajos.forEach(id => { const sv = SVLET[id[0]]; if (!sv) return; const o = (inv[sv] = inv[sv] || { usd: 0, ids: new Set() }); o.usd += por; o.ids.add(id); });
+  });
+  // por mes
+  const meses = {}; base.forEach(f => { const k = f.fecha.slice(0, 7); const o = (meses[k] = meses[k] || { pag: 0, pen: 0 }); f.estado === 'pendiente' ? (o.pen += f.total) : (o.pag += f.total); });
+  const km = Object.keys(meses).sort(), mx = Math.max(1, ...km.map(k => meses[k].pag + meses[k].pen));
+  const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const barrasMes = `<div class="mes">${km.map(k => { const o = meses[k], h = v => (v / mx * 100).toFixed(1) + '%';
+    return `<div class="mc" title="${MES[+k.slice(5) - 1]} ${k.slice(0, 4)}: ${fARS(o.pag + o.pen)}${o.pen ? ' (pendiente ' + fARS(o.pen) + ')' : ''}"><div class="mv">${fM(o.pag + o.pen)}</div><div class="mb">${o.pen ? `<i class="pe" style="height:${h(o.pen)}"></i>` : ''}${o.pag ? `<i class="pa" style="height:${h(o.pag)}"></i>` : ''}</div><div class="ml">${MES[+k.slice(5) - 1]}</div></div>`; }).join('')}</div>`;
+  const q = norm(filFac.q);
+  const lista = FAC.filter(f => (!filFac.anio || f.fecha.startsWith(filFac.anio)) && (!filFac.est || f.estado === filFac.est) &&
+    (!q || q.split(/\s+/).every(w => norm([f.numero, f.tipo, f.localidad, conceptoFac(f), f.estado, fFecha(f.fecha), ...(f.trabajos || []), ...(f.trabajos || []).map(id => (T.find(t => t.id === id) || {}).maquina)].join(' ')).includes(w))))
+    .sort((a, b) => b.fecha.localeCompare(a.fecha));
+  $('#vFacturas').innerHTML = `
+    <div class="kpis fk">
+      <div class="card kpi"><div class="l">Facturado${filFac.anio ? ' ' + filFac.anio : ''}</div><div class="n">${fM(tot)}</div><div class="s">${base.length} comprobantes · ≈ US$ ${Math.round(usd).toLocaleString('es-AR')} netos</div></div>
+      <div class="card kpi"><div class="l">Pagado</div><div class="n ok">${fM(tPag)}</div><div class="s"><span class="pbar"><i style="width:${tot ? (tPag / tot * 100).toFixed(1) : 0}%"></i></span>${tot ? Math.round(tPag / tot * 100) : 0} % del total</div></div>
+      <div class="card kpi ${pen.length ? 'kp' : ''}"><div class="l">Pendiente de pago</div><div class="n ${pen.length ? 'wa' : 'ok'}">${pen.length ? fM(tPen) : 'Al día ✔'}</div><div class="s">${pen.length ? `${pen.length} factura${pen.length > 1 ? 's' : ''} · la más antigua de hace ${maxDias} días` : 'no hay facturas pendientes'}</div></div>
+      <div class="card kpi"><div class="l">Plazo promedio de pago</div><div class="n">${plazo != null ? plazo + ' <small>días</small>' : '–'}</div><div class="s">desde la emisión hasta el cobro${plazos.length ? ' · ' + plazos.length + ' facturas' : ''}</div></div>
+    </div>
+    <div class="grid2 fg">
+      <div class="card"><h2>Facturación por mes <small>total con IVA</small></h2>
+        <div class="leyenda"><span><i style="background:#2f6fc4"></i>Pagado</span><span><i style="background:#fbb315"></i>Pendiente</span></div>${barrasMes}</div>
+      <div class="card"><h2>Inversión por implemento <small>servicios facturados, en US$ netos</small></h2>
+        ${Object.keys(inv).length ? `<table class="inv"><tr><th></th><th>Máquinas</th><th>Total</th><th>Por máquina</th></tr>${SERVICIOS.filter(sv => inv[sv]).map(sv => `<tr><td><i style="background:${COLSV[sv]}"></i>${sv}</td><td>${inv[sv].ids.size}</td><td>US$ ${Math.round(inv[sv].usd).toLocaleString('es-AR')}</td><td><b>US$ ${Math.round(inv[sv].usd / inv[sv].ids.size).toLocaleString('es-AR')}</b></td></tr>`).join('')}</table>
+        <p class="mini">Incluye la movilidad. Convertido al tipo de cambio de cada factura. ${RES.length ? 'Comparalo con el retorno del servicio en el Resumen.' : ''}</p>` : '<p class="mini">Sin servicios vinculados a trabajos.</p>'}</div>
+    </div>
+    <div class="card"><div class="infh"><h2>Comprobantes <small>${lista.length} de ${FAC.length}</small></h2>
+      <div class="ffac"><input id="qFac" type="search" placeholder="🔍 Buscar N°, trabajo (C26-235), máquina, concepto…" value="${esc(filFac.q)}">
+        <select id="aFac"><option value="">Todos los años</option>${anios.map(a => `<option ${a === filFac.anio ? 'selected' : ''}>${a}</option>`).join('')}</select>
+        <span class="vista">${[['', 'Todas'], ['pendiente', 'Pendientes'], ['pagada', 'Pagadas']].map(([v, t]) => `<button data-e="${v}" class="${filFac.est === v ? 'on' : ''}">${t}</button>`).join('')}</span></div></div>
+      <div style="overflow-x:auto"><table class="tfac"><tr><th>Fecha</th><th>Comprobante</th><th>Concepto</th><th style="text-align:right">Importe</th><th>Estado</th></tr>
+      ${lista.map(f => `<tr class="${f.estado === 'anulada' ? 'anul' : ''}"><td>${fFecha(f.fecha)}</td><td><b>${esc(f.numero)}</b></td>
+        <td>${esc(conceptoFac(f))}${f.localidad && f.localidad !== 'n/a' ? `<div class="serv">${esc(f.localidad)}</div>` : ''}${(f.trabajos || []).length ? `<div class="tids">${f.trabajos.map(id => T.find(t => t.id === id) ? `<a href="#" data-inf2="${id}">${id}</a>` : `<span>${id}</span>`).join('')}</div>` : ''}</td>
+        <td class="imp">${fARS(f.total)}<div class="serv">neto ${fARS(f.neto)}${f.usd ? ' · US$ ' + Math.round(f.usd).toLocaleString('es-AR') : ''}</div></td>
+        <td>${estFac(f)}${f.estado === 'pagada' && f.pago ? `<div class="serv">${dEntre(f.fecha, f.pago)} días${f.medio && f.medio.length ? ' · ' + f.medio.join(' + ') : ''}</div>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="vacio">No hay comprobantes con estos filtros.</td></tr>'}</table></div>
+      <p class="mini">Importes en pesos con IVA. Ante cualquier diferencia, escribinos y lo revisamos.</p></div>`;
+  let tq; $('#qFac').oninput = e => { clearTimeout(tq); tq = setTimeout(() => { filFac.q = e.target.value; const pos = e.target.selectionStart; facturas(); const i = $('#qFac'); i.focus(); i.setSelectionRange(pos, pos); }, 200); };
+  $('#aFac').onchange = e => { filFac.anio = e.target.value; facturas(); };
+  document.querySelectorAll('.ffac .vista button').forEach(b => (b.onclick = () => { filFac.est = b.dataset.e; facturas(); }));
+  document.querySelectorAll('[data-inf2]').forEach(a => (a.onclick = e => { e.preventDefault(); informe(T.find(t => t.id === a.dataset.inf2)); }));
+}
+function tarjetas() {
+  const base = T.filter(t => busca(t) && (!fil.resp || t.resp === fil.resp) && (!fil.camp || t.campana === fil.camp));
+  const camps = [...new Set(T.map(t => t.campana))].sort();
+  const sel = fil.serv.size === 1 ? [...fil.serv][0] : null;
+  const ult = base.map(t => t.fecha).filter(Boolean).sort().pop();
+  return `<div class="franja"><b>${fil.camp ? 'Campaña ' + fil.camp : 'Todas las campañas'}</b><span><b>${base.length}</b> servicios</span><span><b>${new Set(base.map(t => t.maquina + '|' + t.resp)).size}</b> máquinas</span><span><b>${new Set(base.map(t => t.resp)).size}</b> productores / contratistas</span>${ult ? `<span>último servicio <b>${fFecha(ult)}</b></span>` : ''}</div>
+    <div class="tarjs">${SERVICIOS.map(sv => tarjeta(sv, base.filter(t => t.servicio === sv), camps, sel)).join('')}</div>`;
+}
 function resumen() {
   const d = datos();
   const cos = d.filter(t => t.servicio === 'Cosechadoras'), aj = cos.filter(ajust);
   const sem = d.filter(t => t.servicio === 'Sembradoras'), fer = d.filter(t => t.servicio === 'Fertilizadoras');
   const maqs = new Set(d.map(t => t.maquina + '|' + t.resp)).size;
-  let h = matriz() + `<div class="kpis">
-    <div class="card kpi"><div class="n">${d.length}</div><div class="l">Servicios realizados</div><div class="s">${fil.camp ? 'Campaña ' + fil.camp : 'Todas las campañas'}</div></div>
-    <div class="card kpi"><div class="n">${maqs}</div><div class="l">Máquinas evaluadas</div></div>
-    <div class="card kpi"><div class="n">${aj.length ? 'US$ ' + f1(aj.reduce((s, t) => s + t.usd, 0) / aj.length) : '–'}<small style="font-size:14px">/ha</small></div><div class="l">Cosechadoras: recuperado prom.</div><div class="s">promedio de ${aj.length} · ${aj.filter(t => !t.una).length} con ajuste, ${aj.filter(t => t.una).length} sin ajuste (US$ 0)</div></div>
-    <div class="card kpi"><div class="n">${sem.length ? sem.filter(t => t.general === 'C').length + ' / ' + sem.length : '–'}</div><div class="l">Sembradoras conformes</div><div class="s">${sem.filter(t => t.general === 'PC').length} parcialmente conformes</div></div>
-    <div class="card kpi"><div class="n">${fer.length ? f1(fer.reduce((s, t) => s + t.cv, 0) / fer.length) + ' %' : '–'}</div><div class="l">Fertilizadoras: CV final prom.</div><div class="s">${fer.filter(t => t.cv_ini != null).length ? 'inicial prom. ' + f1(fer.filter(t => t.cv_ini != null).reduce((s, t) => s + t.cv_ini, 0) / fer.filter(t => t.cv_ini != null).length) + ' %' : ''}</div></div>
-  </div>`;
+  let h = tarjetas() + retorno();
   if (cos.length) h += `<div class="card" style="margin-bottom:16px"><h2>Cosechadoras: pérdidas antes y después del ajuste <small>kg/ha · al lado, US$/ha recuperados</small></h2>
       <div class="leyenda"><span><i style="background:var(--antes)"></i>Antes del ajuste</span><span><i style="background:var(--despues)"></i>Después del ajuste</span><span><i style="background:#b9c3d3"></i>Sin ajuste (US$ 0)</span></div><div id="gCos"></div></div>`;
   if (sem.length) h += `<div class="card" style="margin-bottom:16px"><h2>Sembradoras: resumen del check list <small>por órgano · tocá una fila para ver el informe</small></h2>
@@ -236,8 +439,12 @@ function resumen() {
       <div class="leyenda"><span><i style="background:#b9c3d3"></i>CV inicial</span><span><i style="background:var(--despues)"></i>CV final</span><span>Bandas: &lt;10 muy bueno · 10–20 aceptable · 20–25 regular · &gt;25 no aceptable</span></div><div id="gFer"></div></div>`;
   if (!d.length) h += '<div class="card vacio">No hay servicios con estos filtros.</div>';
   $('#vResumen').innerHTML = h;
-  graficoCos(cos); tablaSem(sem); graficoFer(fer);
-  document.querySelectorAll('.celda.click2').forEach(c => (c.onclick = () => { fil.camp = c.dataset.c; fil.serv = new Set([c.dataset.sv]); filtros(); render(); }));
+  graficoCos(cos); tablaSem(sem); graficoFer(fer); enlRetorno();
+  document.querySelectorAll('.tarj.click3').forEach(c => (c.onclick = () => {
+    const sv = c.dataset.sv, ya = fil.serv.size === 1 && fil.serv.has(sv);
+    fil.serv = ya ? new Set(SERVICIOS) : new Set([sv]); filtros(); render();
+    if (!ya) { const d = document.querySelector('#vResumen .tarjs + .card'); d && d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  }));
 }
 
 function barras(el, rows, cfg) {
@@ -288,10 +495,16 @@ function tablaInf(l) {
   return `<table><tr><th>Fecha</th><th>Informe</th><th>Máquina</th><th>Productor / contratista</th><th>Resultado</th><th></th></tr>
     ${l.map(t => `<tr class="click" data-id="${t.id}"><td>${fFecha(t.fecha)}</td><td><b>${t.id}</b><div class="serv">${t.servicio}${t.cultivo ? ' · ' + esc(t.cultivo) : ''}</div></td><td>${esc(t.maquina)}</td><td>${esc(t.resp)}</td><td>${badge(t)}</td><td>${t.pdfs.length === 1 ? `<button class="btn sec" data-pdf="${esc(t.pdfs[0])}">⬇ PDF</button>` : `<span class="btn sec">⬇ PDF (${t.pdfs.length})</span>`}</td></tr>`).join('')}</table>`;
 }
+let vistaInf = 'fecha';
 function informes() {
   const d = datos().sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || b.id.localeCompare(a.id));
-  $('#vInformes').innerHTML = `<div class="card"><h2>Informes <small>${d.length} · el mismo informe que recibieron por email</small></h2>
-    <div id="tInf" style="overflow-x:auto">${tablaInf(d)}</div></div>`;
+  const nm = new Set(d.map(t => t.servicio + '|' + t.maquina + '|' + t.resp)).size;
+  $('#vInformes').innerHTML = `<div class="card"><div class="infh"><h2>Informes <small>${d.length} informes · ${nm} máquinas · el mismo informe que recibieron por email</small></h2>
+    <div class="vista"><button data-v="fecha" class="${vistaInf === 'fecha' ? 'on' : ''}">Por fecha</button><button data-v="maquina" class="${vistaInf === 'maquina' ? 'on' : ''}">Por máquina</button></div></div>
+    ${(() => { const r = RES.filter(x => x.pdf && (!fil.camp || x.campana === fil.camp) && fil.serv.has(x.servicio)); return r.length ? `<div class="resinf"><b>Informes resumen de campaña</b>${r.map(x => `<button class="btn sec" data-pdf="${esc(x.pdf)}" style="border-left:4px solid ${COLSV[x.servicio]}">⬇ ${x.servicio} ${x.campana} · resumen y retorno</button>`).join('')}</div>` : ''; })()}
+    ${vistaInf === 'fecha' ? `<div id="tInf" style="overflow-x:auto">${tablaInf(d)}</div>` : '<div id="vMaquinas"></div>'}</div>`;
+  document.querySelectorAll('.vista button').forEach(b => (b.onclick = () => { vistaInf = b.dataset.v; informes(); }));
+  if (vistaInf === 'maquina') return maquinas();
   const enl = () => document.querySelectorAll('#tInf tr.click').forEach(r => (r.onclick = () => informe(T.find(t => t.id === r.dataset.id))));
   enl();
 }
@@ -308,9 +521,10 @@ function maquinas() {
   document.querySelectorAll('[data-inf]').forEach(a => (a.onclick = e => { e.preventDefault(); informe(T.find(t => t.id === a.dataset.inf)); }));
 }
 function render() {
-  ['resumen', 'maquinas', 'informes'].forEach(v => $('#v' + v[0].toUpperCase() + v.slice(1)).classList.toggle('oculto', v !== tab));
-  $('#fCamp').classList.toggle('oculto', tab === 'maquinas');
-  if (tab === 'resumen') resumen(); else if (tab === 'maquinas') maquinas(); else informes();
+  $('#tabFac').classList.toggle('oculto', !FAC.length);
+  ['resumen', 'informes', 'facturas'].forEach(v => $('#v' + v[0].toUpperCase() + v.slice(1)).classList.toggle('oculto', v !== tab));
+  document.querySelector('.filtros').classList.toggle('oculto', tab === 'facturas');
+  if (tab === 'resumen') resumen(); else if (tab === 'informes') informes(); else facturas();
 }
 document.querySelectorAll('.tabs button[data-t]').forEach(b => (b.onclick = () => { tab = b.dataset.t; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); render(); }));
 const lMsg = h => { $('#lForm').classList.add('oculto'); $('#lMsg').innerHTML = h; };
@@ -344,7 +558,7 @@ $('#salir').onclick = e => { e.preventDefault(); MP.logout(); };
       s.onchange = async () => {
         const c = lista.find(x => x.nombre === s.value); try { localStorage.setItem('portal-cliente', c.nombre); } catch (e) {}
         s.disabled = true;
-        try { const d2 = await MP.cargar(c); T = d2.registros || []; $('#uCli').textContent = d2.cliente || c.nombre; fil = { resp: '', camp: '', q: '', serv: new Set(SERVICIOS) }; $('#fBus').value = ''; filtros(); render(); }
+        try { const d2 = await MP.cargar(c); T = d2.registros || []; RES = d2.resumenes || []; FAC = d2.facturas || []; tab === 'facturas' && !FAC.length && (tab = 'resumen'); $('#uCli').textContent = d2.cliente || c.nombre; fil = { resp: '', camp: '', q: '', serv: new Set(SERVICIOS) }; $('#fBus').value = ''; filtros(); render(); }
         catch (er) { aviso('No se pudo cargar ' + esc(c.nombre) + ': ' + esc(er.message)); }
         finally { s.disabled = false; }
       };
@@ -352,7 +566,7 @@ $('#salir').onclick = e => { e.preventDefault(); MP.logout(); };
       $('.top .esp').replaceWith(adm);
     }
     const d = await MP.cargar(cli);
-    T = d.registros || [];
+    T = d.registros || []; RES = d.resumenes || []; FAC = d.facturas || [];
     $('#uCli').textContent = d.cliente || '';
     $('#uMail').textContent = cuenta.username;
     document.title = 'MECATECH · Portal de clientes' + (d.cliente ? ' · ' + d.cliente : '');

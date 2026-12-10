@@ -75,14 +75,34 @@ window.MP = (() => {
     throw ult || new SinAcceso('sin carpeta');
   }
 
-  async function esAdmin() {
-    for (const m of correos()) if ((C.admins || []).includes(await sha(m))) return true;
-    return false;
+  async function entradaAdmin() {
+    const A = C.admins || {};
+    for (const m of correos()) {
+      const h = await sha(m);
+      if (Array.isArray(A) ? A.includes(h) : A[h]) return { mail: m, v: Array.isArray(A) ? 'me' : A[h] };
+    }
+    return null;
   }
+  const esAdmin = async () => !!(await entradaAdmin());
   async function clientesAdmin() {
-    const ruta = encodeURI(C.carpetaAdmin).replace(/#/g, '%23');
-    const j = await g(`/me/drive/root:/${ruta}:/children?$top=999&$select=id,name,folder,parentReference`);
-    return j.value.filter(i => i.folder).map(i => ({ nombre: i.name, driveId: i.parentReference.driveId, id: i.id })).sort((a, b) => a.nombre.localeCompare(b.nombre));
+    const e = await entradaAdmin();
+    let lista;
+    if (e.v === 'me') {
+      const ruta = encodeURI(C.carpetaAdmin).replace(/#/g, '%23');
+      lista = (await g(`/me/drive/root:/${ruta}:/children?$top=999&$select=id,name,folder,parentReference`)).value;
+    } else {
+      let raiz, ult;
+      const ruta = encodeURI(C.carpetaAdmin).replace(/#/g, '%23');
+      for (const link of await descifrar(e.v, e.mail)) {
+        const url = link.startsWith('usuario:') ? `${GRAPH}/users/${encodeURIComponent(link.slice(8))}/drive/root:/${ruta}` : `${GRAPH}/shares/u!${b64u(link)}/driveItem`;
+        const r = await fetch(url, { headers: { Authorization: 'Bearer ' + (await token()), Prefer: 'redeemSharingLinkIfNecessary' } });
+        if (r.ok) { raiz = await r.json(); break; }
+        ult = new SinAcceso('sin permiso sobre la carpeta del portal (' + r.status + ')');
+      }
+      if (!raiz) throw ult;
+      lista = (await hijos(raiz.parentReference.driveId, raiz.id)).map(i => ({ ...i, parentReference: { driveId: raiz.parentReference.driveId } }));
+    }
+    return lista.filter(i => i.folder).map(i => ({ nombre: i.name, driveId: i.parentReference.driveId, id: i.id })).sort((a, b) => a.nombre.localeCompare(b.nombre));
   }
 
   async function cargar(cli) {
