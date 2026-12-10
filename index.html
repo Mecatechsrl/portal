@@ -172,6 +172,7 @@ button.btn.sec{border:0;cursor:pointer;font:inherit}
       <input id="fBus" type="search" placeholder="🔍 Buscar máquina, ID, productor, cultivo…" aria-label="Buscar">
       <select id="fResp" aria-label="Productor o contratista"></select>
       <select id="fCamp" aria-label="Campaña"></select>
+      <select id="fTipo" aria-label="Tipo de sembradora"><option value="">Sembradoras: fina y gruesa</option><option value="Grano grueso">Sembradoras de grano grueso</option><option value="Grano fino">Sembradoras de grano fino</option></select>
       <div class="chips" id="fServ"></div>
     </div>
     <nav class="tabs">
@@ -192,7 +193,7 @@ button.btn.sec{border:0;cursor:pointer;font:inherit}
 let T = [];
 let RES = [];
 let FAC = [];
-const SERVICIOS = ['Cosechadoras', 'Sembradoras', 'Pulverizadoras', 'Fertilizadoras', 'Labranza'];
+const SERVICIOS = ['Cosechadoras', 'Sembradoras', 'Pulverizadoras', 'Fertilizadoras', 'Cabezales', 'Labranza'];
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const f1 = x => (Math.round(x * 10) / 10).toLocaleString('es-AR');
@@ -200,19 +201,19 @@ const fFecha = s => s ? s.split('-').reverse().join('/') : 'Sin fecha';
 const EST = { C: ['b-good', '✔ Conforme'], PC: ['b-warn', '! Parcialmente conforme'], NC: ['b-crit', '✖ No conforme'] };
 const ESTc = { C: '#0aac23', PC: '#fbb315', NC: '#dc3c3d' };
 const cvCat = cv => cv < 10 ? ['b-good', 'Muy bueno'] : cv <= 20 ? ['b-good', 'Aceptable'] : cv <= 25 ? ['b-warn', 'Regular'] : ['b-crit', 'No aceptable'];
-let fil = { resp: '', camp: '', q: '', serv: new Set(SERVICIOS) };
+let fil = { resp: '', camp: '', q: '', tipo: '', serv: new Set(SERVICIOS) };
 const norm = x => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const busca = t => !fil.q || fil.q.split(/\s+/).every(w => norm([t.id, t.maquina, t.resp, t.cultivo, t.servicio, t.fertilizante, (t.pdfs || []).join(' ')].join(' ')).includes(w));
 let tab = 'resumen';
 const tt = $('#tt');
 const tip = (e, h) => { tt.innerHTML = h; tt.style.opacity = 1; tt.style.left = Math.min(e.clientX + 14, innerWidth - 280) + 'px'; tt.style.top = (e.clientY + 14) + 'px'; };
 const tipOff = () => (tt.style.opacity = 0);
-const datos = () => T.filter(t => busca(t) && (!fil.resp || t.resp === fil.resp) && (!fil.camp || t.campana === fil.camp) && fil.serv.has(t.servicio));
+const datos = () => T.filter(t => busca(t) && (!fil.resp || t.resp === fil.resp) && (!fil.camp || t.campana === fil.camp) && (!fil.tipo || t.servicio !== 'Sembradoras' || t.tipo === fil.tipo) && fil.serv.has(t.servicio));
 const ajust = t => t.servicio === 'Cosechadoras' && t.usd != null;
 
 function badge(t) {
   if (t.servicio === 'Cosechadoras') return t.una ? `<span class="badge b-neu">US$ 0/ha · sin ajuste</span>` : t.usd != null ? `<span class="badge b-good">+ US$ ${f1(t.usd)}/ha</span>` : t.antes != null ? `<span class="badge b-neu">${f1(t.antes)} kg/ha · 1 medición</span>` : '<span class="badge b-neu">Ver informe</span>';
-  if (t.servicio === 'Sembradoras') { const e = EST[t.general]; return e ? `<span class="badge ${e[0]}">${e[1]}</span>` : '<span class="badge b-neu">Ver informe</span>'; }
+  if (t.servicio === 'Sembradoras' || t.servicio === 'Pulverizadoras' || t.servicio === 'Cabezales') { const e = EST[t.general]; return e ? `<span class="badge ${e[0]}">${e[1]}</span>` : '<span class="badge b-neu">Ver informe</span>'; }
   if (t.servicio === 'Fertilizadoras') { const c = cvCat(t.cv); return `<span class="badge ${c[0]}">CV ${f1(t.cv)} % · ${c[1]}</span>`; }
   return '<span class="badge b-neu">Ver informe</span>';
 }
@@ -223,6 +224,8 @@ function informe(t) {
   let det = '';
   if (t.servicio === 'Cosechadoras') det = t.una ? `Pérdida medida: ${f1(t.antes)} kg/ha · sin ajuste: recuperado US$ 0/ha` : t.usd != null ? `Pérdidas: ${f1(t.antes)} → ${f1(t.despues)} kg/ha · recuperado US$ ${f1(t.usd)}/ha (precio US$ ${f1(t.precio)}/t)` : (t.antes != null ? `Pérdida total medida: ${f1(t.antes)} kg/ha` : '');
   if (t.servicio === 'Fertilizadoras') det = `${t.cv_ini != null ? 'CV ' + f1(t.cv_ini) + ' % → ' : 'CV '}${f1(t.cv)} % · ancho de labor ${t.ancho} m · ${t.fertilizante || ''}`;
+  if (t.servicio === 'Pulverizadoras' && t.desvios) det = t.desvios.length ? `Desvíos de la norma ISO 16122-2: ${t.desvios.join(' · ')}` : 'Sin desvíos de la norma';
+  if (t.servicio === 'Cabezales' && t.desvios) det = t.desvios.length ? `Puntos no conformes: ${t.desvios.join(' · ')}` : 'Todos los puntos conformes';
   if (t.servicio === 'Sembradoras' && t.calidad) det = `Calidad de siembra: CV ${f1(t.calidad.cv)} % · singulación ${f1(t.calidad.singulacion)} %`;
   m.innerHTML = `<div class="mfondo"></div><div class="mbox card"><h2>${esc(t.id)} · ${esc(t.maquina)}</h2>
     <p class="mini">${t.servicio}${t.cultivo ? ' · ' + esc(t.cultivo) : ''} · ${fFecha(t.fecha)} · ${esc(t.resp)}</p>
@@ -240,9 +243,10 @@ function filtros() {
   $('#fResp').innerHTML = `<option value="">Todos (productores y contratistas)</option>` + resps.map(r => `<option ${r === fil.resp ? 'selected' : ''}>${esc(r)}</option>`).join('');
   const camps = [...new Set(T.map(t => t.campana))].sort().reverse();
   $('#fCamp').innerHTML = `<option value="">Todas las campañas</option>` + camps.map(c => `<option value="${c}" ${c === fil.camp ? 'selected' : ''}>Campaña ${c}</option>`).join('');
-  $('#fServ').innerHTML = SERVICIOS.map(s => `<button class="chip ${fil.serv.has(s) ? 'on' : ''}" data-s="${s}">${s}</button>`).join('');
+  $('#fServ').innerHTML = SERVICIOS.filter(s => T.some(t => t.servicio === s)).map(s => `<button class="chip ${fil.serv.has(s) ? 'on' : ''}" data-s="${s}">${s}</button>`).join('');
   let tq; $('#fBus').oninput = e => { clearTimeout(tq); tq = setTimeout(() => { fil.q = norm(e.target.value.trim()); render(); }, 150); };
   $('#fResp').onchange = e => { fil.resp = e.target.value; render(); };
+  $('#fTipo').style.display = T.some(t => t.servicio === 'Sembradoras') ? '' : 'none'; $('#fTipo').value = fil.tipo; $('#fTipo').onchange = e => { fil.tipo = e.target.value; render(); };
   $('#fCamp').onchange = e => { fil.camp = e.target.value; render(); };
   document.querySelectorAll('#fServ .chip').forEach(b => (b.onclick = () => { fil.serv.has(b.dataset.s) ? fil.serv.delete(b.dataset.s) : fil.serv.add(b.dataset.s); if (!fil.serv.size) fil.serv.add(b.dataset.s); filtros(); render(); }));
 }
@@ -254,7 +258,7 @@ function metrica(sv, l) {
   if (sv === 'Fertilizadoras') return `CV final prom. ${f1(l.reduce((s, t) => s + t.cv, 0) / l.length)} %<br>ancho prom. ${f1(l.reduce((s, t) => s + (t.ancho || 0), 0) / l.length)} m`;
   return `${l.length} revisado(s)`;
 }
-const COLSV = { Cosechadoras: '#2f6fc4', Sembradoras: '#2e8b45', Pulverizadoras: '#c23b3b', Fertilizadoras: '#8a5a2b', Labranza: '#6a4fb0' };
+const COLSV = { Cosechadoras: '#2f6fc4', Sembradoras: '#2e8b45', Pulverizadoras: '#c23b3b', Fertilizadoras: '#8a5a2b', Cabezales: '#1f8a8a', Labranza: '#6a4fb0' };
 const prom = (l, f) => l.length ? l.reduce((s, t) => s + f(t), 0) / l.length : null;
 function segBar(segs) {
   const tot = segs.reduce((s, x) => s + x.n, 0) || 1;
@@ -280,7 +284,7 @@ function tarjeta(sv, l, camps, sel) {
     cuerpo = a.length ? `<div class="th">US$ ${f1(prom(a, t => t.usd))}<small>/ha</small></div><div class="tl2">recuperado en promedio por el ajuste</div>
       ${segBar([{ n: con.length, col: 'var(--despues)', lab: 'con ajuste' }, { n: a.length - con.length, col: '#b9c3d3', lab: 'sin ajuste (US$ 0)' }])}
       ${mejor && mejor.usd > 0 ? `<div class="tx">Mayor recupero: <b>+US$ ${f1(mejor.usd)}/ha</b> · ${esc(mejor.maquina)}</div>` : ''}` : `<div class="tv">Ver informes</div>`;
-  } else if (sv === 'Sembradoras' || sv === 'Pulverizadoras' || sv === 'Labranza') {
+  } else if (sv === 'Sembradoras' || sv === 'Pulverizadoras' || sv === 'Cabezales' || sv === 'Labranza') {
     const n = k => l.filter(t => t.general === k).length, ev = l.filter(t => t.general).length;
     const segs = [{ n: n('C'), col: ESTc.C, lab: 'conformes' }];
     if (n('PC')) segs.push({ n: n('PC'), col: ESTc.PC, lab: 'parciales' });
@@ -290,16 +294,27 @@ function tarjeta(sv, l, camps, sel) {
       const c = {}; l.forEach(t => Object.entries(t.checklist || {}).forEach(([k, v]) => v !== 'C' && (c[k] = (c[k] || 0) + 1)));
       const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
       if (top) obs = `<div class="tx">Más observado: <b>${esc(top[0])}</b> (${top[1]} de ${l.length})</div>`;
+      const ng = l.filter(t => t.tipo !== 'Grano fino').length, nf = l.length - ng;
+      if (nf && ng) obs = `<div class="tx">Grano grueso: <b>${ng}</b> · Grano fino: <b>${nf}</b></div>` + obs;
     }
-    cuerpo = ev ? `<div class="th">${Math.round(n('C') / ev * 100)} %<small> conformes</small></div><div class="tl2">${n('C')} de ${ev} en condiciones de trabajar</div>${segBar(segs)}${obs}` : `<div class="tv">Ver informes</div>`;
+    if (sv === 'Pulverizadoras' || sv === 'Cabezales') {
+      const c = {}; l.forEach(t => new Set((t.desvios || []).map(dPul)).forEach(k => (c[k] = (c[k] || 0) + 1)));
+      const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
+      if (top) obs = `<div class="tx">Desvío más frecuente: <b>${esc(top[0])}</b> (${top[1]} de ${l.length})</div>`;
+    }
+    const cq = l.filter(t => t.calidad && t.calidad.cv != null);
+    cuerpo = ev ? `<div class="th">${Math.round(n('C') / ev * 100)} %<small> conformes</small></div><div class="tl2">${n('C')} de ${ev} en condiciones de trabajar</div>${segBar(segs)}${obs}` : cq.length ? `<div class="th">${f1(prom(cq, t => t.calidad.singulacion))} %<small> singulación</small></div><div class="tl2">calidad de siembra medida en ${cq.length} máquina${cq.length > 1 ? 's' : ''}</div><div class="tx">CV de distanciamiento promedio <b>${f1(prom(cq, t => t.calidad.cv))} %</b></div>` : `<div class="tv">Ver informes</div>`;
+  } else if (sv === 'Fertilizadoras' && !l.some(t => t.cv != null)) {
+    cuerpo = `<div class="tv">Ver informes</div>`;
   } else if (sv === 'Fertilizadoras') {
+    const todos = l.length; l = l.filter(t => t.cv != null); l.todos = todos;
     const cf = prom(l, t => t.cv), li = l.filter(t => t.cv_ini != null), ci = prom(li, t => t.cv_ini), ok = l.filter(t => t.cv <= 20).length;
     cuerpo = `<div class="th">${f1(cf)} %<small> CV final</small></div><div class="tl2">${ci != null ? `promedio · venía de ${f1(ci)} %` : 'promedio'}</div>${gaugeCV(ci, cf)}
-      <div class="tx"><b>${ok} de ${l.length}</b> con CV aceptable (≤ 20 %) · ancho prom. <b>${f1(prom(l, t => t.ancho || 0))} m</b></div>`;
+      <div class="tx"><b>${ok} de ${l.length}</b> con CV aceptable (≤ 20 %)${l.todos > l.length ? ` · ${l.todos - l.length} con dosificación por línea (ver informe)` : ''} · ancho prom. <b>${f1(prom(l, t => t.ancho || 0))} m</b></div>`;
   }
   const porCamp = camps.length > 1 && !vacio ? `<div class="tc">${camps.map(c => `${c}: <b>${l.filter(t => t.campana === c).length}</b>`).join(' · ')}</div>` : '';
   return `<div class="card tarj ${vacio ? 'vacia' : 'click3'} ${sel === sv ? 'sel' : ''}" data-sv="${sv}" style="--c:${COLSV[sv]}">
-    <div class="tt1">${vacio ? '' : `<b>${l.length}</b>`}<span>${l.length === 1 ? sv.replace(/s$/, '').replace(/ora$/, 'ora') : sv}</span></div>${cuerpo}${porCamp}
+    <div class="tt1">${vacio ? '' : `<b>${l.todos ?? l.length}</b>`}<span>${(l.todos ?? l.length) === 1 ? sv.replace(/s$/, '').replace(/ora$/, 'ora') : sv}</span></div>${cuerpo}${porCamp}
     ${vacio ? '' : `<div class="tf">${sel === sv ? '✓ Mostrando detalle · tocá para ver todo' : 'Ver detalle ↓'}</div>`}</div>`;
 }
 const fUSD = x => 'US$ ' + Math.round(x).toLocaleString('es-AR');
@@ -350,7 +365,8 @@ function enlRetorno() {
 const fARS = x => '$ ' + Math.round(x).toLocaleString('es-AR');
 const fM = x => Math.abs(x) >= 1e6 ? '$ ' + (x / 1e6).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + ' M' : fARS(x);
 const dEntre = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
-const SVLET = { C: 'Cosechadoras', S: 'Sembradoras', F: 'Fertilizadoras', P: 'Pulverizadoras', L: 'Labranza' };
+const svDe = id => id.startsWith('CB') ? 'Cabezales' : SVLET[id[0]];
+const SVLET = { C: 'Cosechadoras', S: 'Sembradoras', F: 'Fertilizadoras', P: 'Pulverizadoras', L: 'Labranza', CB: 'Cabezales' };
 function estFac(f) {
   if (f.estado === 'pagada') return `<span class="badge b-good">✔ Pagada${f.pago ? ' el ' + fFecha(f.pago) : ''}</span>`;
   if (f.estado === 'pendiente') return `<span class="badge b-warn">● Pendiente · ${f.dias} días</span>`;
@@ -358,7 +374,7 @@ function estFac(f) {
   return `<span class="badge b-crit">${esc(f.estado)}</span>`;
 }
 function conceptoFac(f) {
-  const sv = [...new Set((f.trabajos || []).map(id => SVLET[id[0]]).filter(Boolean))];
+  const sv = [...new Set((f.trabajos || []).map(id => svDe(id)).filter(Boolean))];
   return (sv.length ? sv.join(' y ') : (f.tipo || '')) + (f.comp && f.comp.startsWith('NC') ? ' · nota de crédito' : '');
 }
 let filFac = { q: '', est: '', anio: '' };
@@ -376,7 +392,7 @@ function facturas() {
   const inv = {};
   base.filter(f => (f.trabajos || []).length).forEach(f => {
     const por = f.usd / f.trabajos.length;
-    f.trabajos.forEach(id => { const sv = SVLET[id[0]]; if (!sv) return; const o = (inv[sv] = inv[sv] || { usd: 0, ids: new Set() }); o.usd += por; o.ids.add(id); });
+    f.trabajos.forEach(id => { const sv = svDe(id); if (!sv) return; const o = (inv[sv] = inv[sv] || { usd: 0, ids: new Set() }); o.usd += por; o.ids.add(id); });
   });
   // por mes
   const meses = {}; base.forEach(f => { const k = f.fecha.slice(0, 7); const o = (meses[k] = meses[k] || { pag: 0, pen: 0 }); f.estado === 'pendiente' ? (o.pen += f.total) : (o.pag += f.total); });
@@ -418,28 +434,32 @@ function facturas() {
   document.querySelectorAll('[data-inf2]').forEach(a => (a.onclick = e => { e.preventDefault(); informe(T.find(t => t.id === a.dataset.inf2)); }));
 }
 function tarjetas() {
-  const base = T.filter(t => busca(t) && (!fil.resp || t.resp === fil.resp) && (!fil.camp || t.campana === fil.camp));
+  const base = T.filter(t => busca(t) && (!fil.resp || t.resp === fil.resp) && (!fil.camp || t.campana === fil.camp) && (!fil.tipo || t.servicio !== 'Sembradoras' || t.tipo === fil.tipo));
   const camps = [...new Set(T.map(t => t.campana))].sort();
   const sel = fil.serv.size === 1 ? [...fil.serv][0] : null;
   const ult = base.map(t => t.fecha).filter(Boolean).sort().pop();
   return `<div class="franja"><b>${fil.camp ? 'Campaña ' + fil.camp : 'Todas las campañas'}</b><span><b>${base.length}</b> servicios</span><span><b>${new Set(base.map(t => t.maquina + '|' + t.resp)).size}</b> máquinas</span><span><b>${new Set(base.map(t => t.resp)).size}</b> productores / contratistas</span>${ult ? `<span>último servicio <b>${fFecha(ult)}</b></span>` : ''}</div>
-    <div class="tarjs">${SERVICIOS.map(sv => tarjeta(sv, base.filter(t => t.servicio === sv), camps, sel)).join('')}</div>`;
+    <div class="tarjs">${SERVICIOS.filter(sv => T.some(t => t.servicio === sv)).map(sv => tarjeta(sv, base.filter(t => t.servicio === sv), camps, sel)).join('')}</div>`;
 }
 function resumen() {
   const d = datos();
   const cos = d.filter(t => t.servicio === 'Cosechadoras'), aj = cos.filter(ajust);
-  const sem = d.filter(t => t.servicio === 'Sembradoras'), fer = d.filter(t => t.servicio === 'Fertilizadoras');
+  const sem = d.filter(t => t.servicio === 'Sembradoras'), fer = d.filter(t => t.servicio === 'Fertilizadoras' && t.cv != null);
   const maqs = new Set(d.map(t => t.maquina + '|' + t.resp)).size;
   let h = tarjetas() + retorno();
   if (cos.length) h += `<div class="card" style="margin-bottom:16px"><h2>Cosechadoras: pérdidas antes y después del ajuste <small>kg/ha · al lado, US$/ha recuperados</small></h2>
       <div class="leyenda"><span><i style="background:var(--antes)"></i>Antes del ajuste</span><span><i style="background:var(--despues)"></i>Después del ajuste</span><span><i style="background:#b9c3d3"></i>Sin ajuste (US$ 0)</span></div><div id="gCos"></div></div>`;
   if (sem.length) h += `<div class="card" style="margin-bottom:16px"><h2>Sembradoras: resumen del check list <small>por órgano · tocá una fila para ver el informe</small></h2>
       <div class="leyenda"><span><i style="background:${ESTc.C}"></i>Conforme</span><span><i style="background:${ESTc.PC}"></i>Parcialmente conforme</span><span><i style="background:${ESTc.NC}"></i>No conforme</span></div><div id="gSem" style="overflow-x:auto"></div></div>`;
+  const pul = d.filter(t => t.servicio === 'Pulverizadoras');
+  if (pul.length) h += `<div class="card" style="margin-bottom:16px"><h2>Pulverizadoras: inspección según norma ISO 16122-2 <small>desvíos encontrados · tocá una fila para ver el informe</small></h2><div id="gPul" style="overflow-x:auto"></div></div>`;
+  const cab = d.filter(t => t.servicio === 'Cabezales');
+  if (cab.length) h += `<div class="card" style="margin-bottom:16px"><h2>Cabezales: control estático <small>puntos no conformes · tocá una fila para ver el informe</small></h2><div id="gCab" style="overflow-x:auto"></div></div>`;
   if (fer.length) h += `<div class="card" style="margin-bottom:16px"><h2>Fertilizadoras: uniformidad (CV %) y ancho de labor <small>estado inicial → final</small></h2>
       <div class="leyenda"><span><i style="background:#b9c3d3"></i>CV inicial</span><span><i style="background:var(--despues)"></i>CV final</span><span>Bandas: &lt;10 muy bueno · 10–20 aceptable · 20–25 regular · &gt;25 no aceptable</span></div><div id="gFer"></div></div>`;
   if (!d.length) h += '<div class="card vacio">No hay servicios con estos filtros.</div>';
   $('#vResumen').innerHTML = h;
-  graficoCos(cos); tablaSem(sem); graficoFer(fer); enlRetorno();
+  graficoCos(cos); tablaSem(sem); tablaPul(pul); tablaPul(cab, '#gCab', 'Cabezal', 'Puntos NC'); graficoFer(fer); enlRetorno();
   document.querySelectorAll('.tarj.click3').forEach(c => (c.onclick = () => {
     const sv = c.dataset.sv, ya = fil.serv.size === 1 && fil.serv.has(sv);
     fil.serv = ya ? new Set(SERVICIOS) : new Set([sv]); filtros(); render();
@@ -479,14 +499,23 @@ function graficoFer(fer) {
     valores: t => t.cv_ini == null ? [t.cv, null, `${f1(t.cv)} % · ${t.ancho} m`] : [t.cv_ini, t.cv, `${f1(t.cv)} % · ${t.ancho} m`],
     tip: t => `<b>${esc(t.maquina)}</b>${t.id} · ${esc(t.resp)}<br>${t.cv_ini != null ? `CV inicial ${f1(t.cv_ini)} % (${t.ancho_ini} m) → final ` : 'CV '}${f1(t.cv)} % (${cvCat(t.cv)[1]})<br>Ancho de labor: ${t.ancho} m` });
 }
+const PULT = [[/4\.4\.1|tapa del dep/i, 'Tapa / sello del depósito'], [/4\.4\.2|filtro de llenado/i, 'Filtro de llenado'], [/4\.4\.3|incorporador/i, 'Incorporador de producto'], [/4\.4\.5|indicador de nivel/i, 'Indicador de nivel'], [/4\.5\.2|man[óo]metro/i, 'Manómetro'], [/antigoteo/i, 'Sistema antigoteo'], [/4\.8|movilidad|botal[óo]n/i, 'Botalón'], [/4\.1\.2|p[ée]rdida/i, 'Pérdidas / goteo'], [/filtro/i, 'Filtros'], [/boquilla|pico|caudal/i, 'Picos / boquillas'], [/bomba/i, 'Bomba'], [/protecci[óo]n|cardan|transmisi/i, 'Protecciones / transmisión']];
+function dPul(x) { const m = PULT.find(([r]) => r.test(x)); if (m) return m[1]; const y = x.replace(/^[^:]{1,40}:\s*/, '').replace(/[.(].*$/, '').trim(); return (y.charAt(0).toUpperCase() + y.slice(1)).slice(0, 45); }
+function tablaPul(pul, sel = '#gPul', nom = 'Pulverizadora', ndev = 'Desvíos') {
+  const el = $(sel); if (!el) return;
+  const rows = pul.slice().sort((a, b) => ({ NC: 0, C: 1 }[a.general] ?? 2) - ({ NC: 0, C: 1 }[b.general] ?? 2) || (b.desvios || []).length - (a.desvios || []).length);
+  el.innerHTML = `<table><tr><th>${nom}</th><th>Resultado</th><th>${ndev}</th><th>Principales</th></tr>
+    ${rows.map(t => `<tr class="click" data-id="${t.id}"><td><b>${esc(t.maquina)}</b><div class="serv">${t.id} · ${esc(t.resp)}</div></td><td>${badge(t)}</td><td style="text-align:center"><b>${(t.desvios || []).length}</b></td><td class="mini">${esc([...new Set((t.desvios || []).map(dPul))].slice(0, 4).join(' · '))}</td></tr>`).join('')}</table>`;
+  el.querySelectorAll('tr.click').forEach(r => (r.onclick = () => informe(T.find(t => t.id === r.dataset.id))));
+}
 function tablaSem(sem) {
   const el = $('#gSem'); if (!el) return;
   const cols = ['Cuchillas de microlabranza', 'Paralelogramo', 'Doble discos', 'Control de profundidad', 'Contactado', 'Tubos de bajada', 'Dosificador semilla', 'Dosificador fertilizante', 'Carro tapador'];
   const corto = { 'Cuchillas de microlabranza': 'Cuchillas', 'Control de profundidad': 'Control prof.', 'Dosificador semilla': 'Dosif. semilla', 'Dosificador fertilizante': 'Dosif. fert.', 'Tubos de bajada': 'Tubos bajada' };
-  const rows = sem.slice().sort((a, b) => ({ NC: 0, PC: 1, C: 2 }[a.general] ?? 3) - ({ NC: 0, PC: 1, C: 2 }[b.general] ?? 3) || a.id.localeCompare(b.id));
+  const tk = t => (t.tipo === 'Grano fino' ? 1 : 0); const rows = sem.slice().sort((a, b) => tk(a) - tk(b) || ({ NC: 0, PC: 1, C: 2 }[a.general] ?? 3) - ({ NC: 0, PC: 1, C: 2 }[b.general] ?? 3) || a.id.localeCompare(b.id));
   el.innerHTML = `<table class="ck"><tr><th>Sembradora</th><th>Resultado</th>${cols.map(c => `<th title="${c}">${corto[c] || c}</th>`).join('')}</tr>
-    ${rows.map(t => `<tr class="click" data-id="${t.id}"><td><b>${esc(t.maquina)}</b><div class="serv">${t.id} · ${esc(t.resp)}${t.calidad ? ` · CV ${f1(t.calidad.cv)} %` : ''}</div></td><td>${badge(t)}</td>
-      ${cols.map(c => { const v = t.checklist[c]; return `<td class="ckc">${v ? `<span class="ckd" style="background:${ESTc[v]}" title="${c}: ${EST[v][1].slice(2)}">${v === 'C' ? '✔' : v === 'PC' ? '!' : '✖'}</span>` : '<span class="mini">–</span>'}</td>`; }).join('')}</tr>`).join('')}</table>`;
+    ${rows.map((t, i) => `${new Set(sem.map(tk)).size > 1 && (i === 0 || tk(rows[i - 1]) !== tk(t)) ? `<tr><td colspan="${cols.length + 2}" style="background:#eef3ea;font-weight:700;color:#2e8b45">${t.tipo === 'Grano fino' ? 'Grano fino' : 'Grano grueso'}</td></tr>` : ''}<tr class="click" data-id="${t.id}"><td><b>${esc(t.maquina)}</b><div class="serv">${t.id} · ${esc(t.resp)}${t.calidad ? ` · CV ${f1(t.calidad.cv)} %` : ''}</div></td><td>${badge(t)}</td>
+      ${cols.map(c => { const v = (t.checklist || {})[c]; return `<td class="ckc">${v ? `<span class="ckd" style="background:${ESTc[v]}" title="${c}: ${EST[v][1].slice(2)}">${v === 'C' ? '✔' : v === 'PC' ? '!' : '✖'}</span>` : '<span class="mini">–</span>'}</td>`; }).join('')}</tr>`).join('')}</table>`;
   el.querySelectorAll('tr.click').forEach(r => (r.onclick = () => informe(T.find(t => t.id === r.dataset.id))));
 }
 
@@ -548,12 +577,14 @@ $('#salir').onclick = e => { e.preventDefault(); MP.logout(); };
   lMsg('<p>Cargando tus informes…</p>');
   try {
     let cli = null;
-    if (await MP.esAdmin()) {
-      const lista = await MP.clientesAdmin();
+    const esAdm = await MP.esAdmin();
+    const multi = esAdm ? [] : await MP.carpetasCliente();
+    if (esAdm || multi.length > 1) {
+      const lista = esAdm ? await MP.clientesAdmin() : multi;
       if (!lista.length) throw new Error('No hay clientes en la carpeta del portal.');
       let sel = null; try { sel = localStorage.getItem('portal-cliente'); } catch (e) {}
       cli = lista.find(c => c.nombre === sel) || lista[0];
-      const s = document.createElement('select'); s.id = 'selCli'; s.title = 'Modo administrador: elegí el cliente';
+      const s = document.createElement('select'); s.id = 'selCli'; s.title = esAdm ? 'Modo administrador: elegí el cliente' : 'Elegí la empresa';
       s.innerHTML = lista.map(c => `<option ${c === cli ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('');
       s.onchange = async () => {
         const c = lista.find(x => x.nombre === s.value); try { localStorage.setItem('portal-cliente', c.nombre); } catch (e) {}
@@ -562,7 +593,7 @@ $('#salir').onclick = e => { e.preventDefault(); MP.logout(); };
         catch (er) { aviso('No se pudo cargar ' + esc(c.nombre) + ': ' + esc(er.message)); }
         finally { s.disabled = false; }
       };
-      const adm = document.createElement('div'); adm.className = 'adm'; adm.innerHTML = '<span>Administrador · cliente:</span>'; adm.appendChild(s);
+      const adm = document.createElement('div'); adm.className = 'adm'; adm.innerHTML = esAdm ? '<span>Administrador · cliente:</span>' : '<span>Empresa:</span>'; adm.appendChild(s);
       $('.top .esp').replaceWith(adm);
     }
     const d = await MP.cargar(cli);

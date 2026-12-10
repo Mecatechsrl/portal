@@ -63,9 +63,19 @@ window.MP = (() => {
     throw new SinAcceso('el usuario no tiene una carpeta asignada');
   }
 
+  async function carpetasCliente() {
+    const e = await enlaces();
+    return e.filter(x => x && typeof x === 'object').map(x => ({ nombre: x.n, link: x.l }));
+  }
+  async function resolverLink(link) {
+    const r = await fetch(`${GRAPH}/shares/u!${b64u(link)}/driveItem`, { headers: { Authorization: 'Bearer ' + (await token()), Prefer: 'redeemSharingLinkIfNecessary' } });
+    if (!r.ok) throw new SinAcceso('sin permiso sobre la carpeta (' + r.status + ')');
+    return r.json();
+  }
   async function raizCompartida() {
     let ult;
-    for (const link of await enlaces()) {
+    for (const x of await enlaces()) {
+      const link = typeof x === 'object' ? x.l : x;
       try {
         const r = await fetch(`${GRAPH}/shares/u!${b64u(link)}/driveItem`, { headers: { Authorization: 'Bearer ' + (await token()), Prefer: 'redeemSharingLinkIfNecessary' } });
         if (r.ok) return r.json();
@@ -106,7 +116,7 @@ window.MP = (() => {
   }
 
   async function cargar(cli) {
-    const raiz = cli ? { id: cli.id, parentReference: { driveId: cli.driveId } } : await raizCompartida();
+    const raiz = cli ? (cli.link ? await resolverLink(cli.link) : { id: cli.id, parentReference: { driveId: cli.driveId } }) : await raizCompartida();
     const driveId = raiz.parentReference.driveId;
     const items = await hijos(driveId, raiz.id);
     const dj = items.find(i => i.name.toLowerCase() === 'datos.json');
@@ -127,5 +137,5 @@ window.MP = (() => {
     return j['@microsoft.graph.downloadUrl'];
   }
 
-  return { init, login, logout, cargar, esAdmin, clientesAdmin, urlPdf, tienePdf, correos: () => correos(), SinAcceso, get cuenta() { return cuenta; } };
+  return { init, login, logout, cargar, esAdmin, clientesAdmin, carpetasCliente, urlPdf, tienePdf, correos: () => correos(), SinAcceso, get cuenta() { return cuenta; } };
 })();
