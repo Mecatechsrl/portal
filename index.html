@@ -140,6 +140,9 @@ button.btn.sec{border:0;cursor:pointer;font:inherit}
 .ckc{text-align:center}.ckd{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;color:#fff;font-size:12px;font-weight:900}
 .matriz .cm{line-height:1.3}
 .fanios{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 14px}.fanios span{font-size:13px;color:#5b6b82;font-weight:600;margin-right:4px}.fanios button{border:1px solid #d5dce8;background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:600;color:#33445e;cursor:pointer}.fanios button.on{background:#1f3b63;border-color:#1f3b63;color:#fff}.mes .ml small{color:#8a97ab;font-size:10px}
+.hsel{margin-top:10px}.hsel select{max-width:100%;min-width:280px;padding:9px 10px;border:1px solid var(--borde);border-radius:10px;font:inherit;background:#fff}
+.hh{font-size:15px;color:var(--oscuro);margin:18px 0 8px}.hrep{background:#fff8e6;border-left:4px solid #fbb315;padding:8px 12px;border-radius:6px;font-size:14px}
+.pt{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.hcab{margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -179,10 +182,12 @@ button.btn.sec{border:0;cursor:pointer;font:inherit}
     <nav class="tabs">
       <button data-t="resumen" class="on">Resumen</button>
       <button data-t="informes">Informes</button>
+      <button data-t="historial">Historial</button>
       <button data-t="facturas" id="tabFac">Facturas y pagos</button>
     </nav>
     <div id="vResumen"></div>
     <div id="vInformes" class="oculto"></div>
+    <div id="vHistorial" class="oculto"></div>
     <div id="vFacturas" class="oculto"></div>
   </main>
 </section>
@@ -545,16 +550,114 @@ function maquinas() {
   const ks = Object.keys(g).sort();
   $('#vMaquinas').innerHTML = `<p class="mini">Historial de cada máquina en todas las campañas (${ks.length} máquinas).</p><div class="maquinas">${ks.map(k => {
     const ev = g[k].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
-    return `<div class="card maq"><h3>${esc(ev[0].maquina)}</h3><div class="sub">${ev[0].servicio} · ${esc(ev[0].resp)} · ${ev.length} revisión(es)</div>
+    return `<div class="card maq"><h3>${esc(ev[0].maquina)}</h3><div class="sub">${ev[0].servicio} · ${esc(ev[0].resp)} · ${ev.length} revisión(es) · <a href="#" data-hist="${ev[0].id}">ver historial ›</a></div>
       <div class="tl">${ev.map(t => `<div class="ev"><div class="f">${fFecha(t.fecha)} · ${t.id}${t.cultivo ? ' · ' + esc(t.cultivo) : ''}</div>${badge(t)} <a href="#" class="mini" data-inf="${t.id}">ver informe</a></div>`).join('')}</div></div>`;
   }).join('')}</div>`;
   document.querySelectorAll('[data-inf]').forEach(a => (a.onclick = e => { e.preventDefault(); informe(T.find(t => t.id === a.dataset.inf)); }));
+  document.querySelectorAll('[data-hist]').forEach(a => (a.onclick = e => { e.preventDefault(); irHistorial(T.find(t => t.id === a.dataset.hist)); }));
 }
 function render() {
   $('#tabFac').classList.toggle('oculto', !FAC.length);
-  ['resumen', 'informes', 'facturas'].forEach(v => $('#v' + v[0].toUpperCase() + v.slice(1)).classList.toggle('oculto', v !== tab));
-  document.querySelector('.filtros').classList.toggle('oculto', tab === 'facturas');
-  if (tab === 'resumen') resumen(); else if (tab === 'informes') informes(); else facturas();
+  ['resumen', 'informes', 'historial', 'facturas'].forEach(v => $('#v' + v[0].toUpperCase() + v.slice(1)).classList.toggle('oculto', v !== tab));
+  document.querySelector('.filtros').classList.toggle('oculto', tab === 'facturas' || tab === 'historial');
+  if (tab === 'resumen') resumen(); else if (tab === 'informes') informes(); else if (tab === 'historial') historial(); else facturas();
+}
+// ---------- HISTORIAL: una máquina o un contratista a lo largo de las campañas ----------
+const nk = x => (x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const claveMaq = t => t.servicio + '|' + nk(t.maquina) + '|' + nk(t.resp);
+let hist = { modo: 'maquina', maq: '', resp: '' };
+function irHistorial(t) { hist = { modo: 'maquina', maq: claveMaq(t), resp: t.resp }; tab = 'historial'; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === 'historial')); render(); scrollTo(0, 0); }
+function maquinasHist() {
+  const g = {};
+  T.forEach(t => { const k = claveMaq(t); (g[k] = g[k] || []).push(t); });
+  return Object.entries(g).map(([k, ev]) => ({ k, ev: ev.sort((a, b) => (a.fecha || '').localeCompare(b.fecha || '')), t: ev[0] }));
+}
+function historial() {
+  const ms = maquinasHist();
+  const resps = [...new Set(T.map(t => t.resp).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+  if (hist.modo === 'maquina' && !hist.maq) { const c = ms.slice().sort((a, b) => b.ev.length - a.ev.length)[0]; if (c) hist.maq = c.k; }
+  if (hist.modo === 'contratista' && !hist.resp) hist.resp = resps[0] || '';
+  const porResp = {}; ms.forEach(m => (porResp[m.t.resp || 'Sin dato'] = porResp[m.t.resp || 'Sin dato'] || []).push(m));
+  const selMaq = `<select id="hMaq" aria-label="Máquina">${Object.keys(porResp).sort((a, b) => a.localeCompare(b, 'es')).map(r => `<optgroup label="${esc(r)}">${porResp[r].sort((a, b) => a.t.servicio.localeCompare(b.t.servicio) || a.t.maquina.localeCompare(b.t.maquina)).map(m => `<option value="${esc(m.k)}" ${m.k === hist.maq ? 'selected' : ''}>${esc(m.t.maquina)} · ${m.t.servicio.replace(/s$/, '').replace(/ora$/, 'ora')} (${m.ev.length})</option>`).join('')}</optgroup>`).join('')}</select>`;
+  const selResp = `<select id="hResp" aria-label="Productor o contratista">${resps.map(r => `<option ${r === hist.resp ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>`;
+  let h = `<div class="card hcab"><div class="infh"><h2>Historial <small>desempeño a lo largo de las campañas</small></h2>
+    <div class="vista"><button data-hm="maquina" class="${hist.modo === 'maquina' ? 'on' : ''}">Por máquina</button><button data-hm="contratista" class="${hist.modo === 'contratista' ? 'on' : ''}">Por productor / contratista</button></div></div>
+    <div class="hsel">${hist.modo === 'maquina' ? selMaq : selResp}</div></div>`;
+  h += hist.modo === 'maquina' ? histMaquina(ms.find(m => m.k === hist.maq)) : histResp(hist.resp, ms.filter(m => m.t.resp === hist.resp));
+  $('#vHistorial').innerHTML = h;
+  document.querySelectorAll('[data-hm]').forEach(b => (b.onclick = () => { hist.modo = b.dataset.hm; historial(); }));
+  const sm = $('#hMaq'); if (sm) sm.onchange = () => { hist.maq = sm.value; historial(); };
+  const sr = $('#hResp'); if (sr) sr.onchange = () => { hist.resp = sr.value; historial(); };
+  document.querySelectorAll('[data-hmaq]').forEach(a => (a.onclick = e => { e.preventDefault(); hist = { modo: 'maquina', maq: a.dataset.hmaq, resp: hist.resp }; historial(); scrollTo(0, 0); }));
+  document.querySelectorAll('#vHistorial [data-inf]').forEach(a => (a.onclick = e => { e.preventDefault(); informe(T.find(t => t.id === a.dataset.inf)); }));
+  document.querySelectorAll('#vHistorial tr.click').forEach(r => (r.onclick = () => informe(T.find(t => t.id === r.dataset.id))));
+}
+const verInf = t => `<a href="#" class="mini" data-inf="${t.id}">ver informe</a>`;
+function histMaquina(m) {
+  if (!m) return '<div class="card vacio">No hay máquinas.</div>';
+  const ev = m.ev, t0 = ev[0], sv = t0.servicio, camps = [...new Set(ev.map(t => t.campana))];
+  let h = `<div class="card"><div class="hmaq"><div><h2 style="margin:0">${esc(t0.maquina)}</h2><div class="sub">${sv} · ${esc(t0.resp)} · ${ev.length} revisión${ev.length > 1 ? 'es' : ''} en ${camps.length} campaña${camps.length > 1 ? 's' : ''} (${camps.join(', ')})</div></div></div>`;
+  if (ev.length === 1) h += `<p class="mini">Todavía tiene una sola revisión: el historial se va armando con las próximas campañas.</p>`;
+  const dias = (a, b) => Math.abs(new Date(a) - new Date(b)) / 864e5;
+  if (ev.some((t, i) => i && t.fecha && ev[i - 1].fecha && dias(t.fecha, ev[i - 1].fecha) <= 3 && t.cultivo === ev[i - 1].cultivo)) h += `<p class="hrep" style="background:#eef3fb;border-color:#35629E">ℹ Parece haber más de una ${sv.slice(0, -1).toLowerCase()} de este modelo (revisiones el mismo día o con pocos días de diferencia). Como los informes no traen número de serie, se muestran juntas.</p>`;
+  if (sv === 'Cosechadoras') {
+    const cos = ev.filter(t => t.antes != null);
+    if (cos.length) {
+      const W = 720, H = 230, L = 46, B = 52, mx = Math.ceil(Math.max(50, ...cos.map(t => t.antes)) / 50) * 50, bw = Math.min(26, (W - L - 20) / cos.length / 2.6), gx = (W - L - 20) / cos.length;
+      const y = v => 10 + (H - B - 10) * (1 - v / mx);
+      let g = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Pérdidas por revisión">`;
+      for (let v = 0; v <= mx; v += mx / 5) g += `<line x1="${L}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#e8ebf0"/><text x="${L - 6}" y="${y(v) + 4}" font-size="11" fill="#666" text-anchor="end">${Math.round(v)}</text>`;
+      cos.forEach((t, i) => {
+        const cx = L + gx * i + gx / 2, d = t.una ? null : t.despues;
+        g += `<rect x="${cx - bw - 1}" y="${y(t.antes)}" width="${bw}" height="${y(0) - y(t.antes)}" rx="3" fill="var(--antes)"><title>MECATECH · Portal de clientes</title></rect>`;
+        if (d != null) g += `<rect x="${cx + 1}" y="${y(d)}" width="${bw}" height="${y(0) - y(d)}" rx="3" fill="var(--despues)"><title>MECATECH · Portal de clientes</title></rect>`;
+        g += `<text x="${cx}" y="${H - B + 16}" font-size="11" fill="#191919" text-anchor="middle" font-weight="700">${fFecha(t.fecha).slice(3)}</text><text x="${cx}" y="${H - B + 30}" font-size="10.5" fill="#666" text-anchor="middle">${esc((t.cultivo || '').slice(0, 12))}</text>`;
+      });
+      g += `<text x="12" y="${(H - B) / 2}" font-size="11" fill="#666" transform="rotate(-90 12 ${(H - B) / 2})" text-anchor="middle">kg/ha</text></svg>`;
+      h += `<h3 class="hh">Pérdidas en cada revisión</h3><div class="leyenda"><span><i style="background:var(--antes)"></i>Antes del ajuste</span><span><i style="background:var(--despues)"></i>Después del ajuste</span></div>${g}`;
+    }
+    h += `<table><tr><th>Fecha</th><th>Informe</th><th>Cultivo</th><th style="text-align:right">Antes</th><th style="text-align:right">Después</th><th style="text-align:right">Recuperado</th><th></th></tr>
+      ${ev.slice().reverse().map(t => `<tr><td>${fFecha(t.fecha)}</td><td><b>${t.id}</b></td><td>${esc(t.cultivo || '')}</td><td style="text-align:right">${t.antes != null ? f1(t.antes) + ' kg/ha' : '–'}</td><td style="text-align:right">${t.una ? 'sin ajuste' : t.despues != null ? f1(t.despues) + ' kg/ha' : '–'}</td><td style="text-align:right">${t.usd != null ? 'US$ ' + f1(t.usd) + '/ha' : '–'}</td><td>${verInf(t)}</td></tr>`).join('')}</table>`;
+  } else if (sv === 'Sembradoras') {
+    const cols = ['Cuchillas de microlabranza', 'Paralelogramo', 'Doble discos', 'Control de profundidad', 'Contactado', 'Tubos de bajada', 'Dosificador semilla', 'Dosificador fertilizante', 'Carro tapador'];
+    const corto = { 'Cuchillas de microlabranza': 'Cuchillas', 'Control de profundidad': 'Control prof.', 'Dosificador semilla': 'Dosif. semilla', 'Dosificador fertilizante': 'Dosif. fert.', 'Tubos de bajada': 'Tubos bajada' };
+    const rep = cols.filter(c => ev.filter(t => ['PC', 'NC'].includes((t.checklist || {})[c])).length > 1);
+    h += `<h3 class="hh">Estado de cada órgano en cada revisión</h3>
+      <div style="overflow-x:auto"><table class="ck"><tr><th>Revisión</th><th>Resultado</th>${cols.map(c => `<th>${corto[c] || c}</th>`).join('')}<th>Calidad</th></tr>
+      ${ev.slice().reverse().map(t => `<tr class="click" data-id="${t.id}"><td><b>${fFecha(t.fecha)}</b><div class="serv">${t.id}${t.cultivo ? ' · ' + esc(t.cultivo) : ''}</div></td><td>${badge(t)}</td>${cols.map(c => { const v = (t.checklist || {})[c]; return `<td class="ckc">${v ? `<span class="ckd" style="background:${ESTc[v]}">${v === 'C' ? '✔' : v === 'PC' ? '!' : '✖'}</span>` : '<span class="mini">–</span>'}</td>`; }).join('')}<td class="mini">${t.calidad && t.calidad.cv != null ? `CV ${f1(t.calidad.cv)} %${t.calidad.singulacion != null ? '<br>Singul. ' + f1(t.calidad.singulacion) + ' %' : ''}` : '–'}</td></tr>`).join('')}</table></div>
+      ${rep.length ? `<p class="hrep">⚠ Se repite en más de una revisión: <b>${rep.join(', ')}</b>.</p>` : ''}`;
+  } else if (sv === 'Fertilizadoras') {
+    h += `<h3 class="hh">Uniformidad en cada revisión</h3><table><tr><th>Fecha</th><th>Informe</th><th style="text-align:right">CV inicial</th><th style="text-align:right">CV final</th><th style="text-align:right">Ancho de labor</th><th></th></tr>
+      ${ev.slice().reverse().map(t => `<tr><td>${fFecha(t.fecha)}</td><td><b>${t.id}</b></td><td style="text-align:right">${t.cv_ini != null ? f1(t.cv_ini) + ' %' : '–'}</td><td style="text-align:right">${t.cv != null ? `<b>${f1(t.cv)} %</b> <span class="mini">${cvCat(t.cv)[1]}</span>` : 'ver informe'}</td><td style="text-align:right">${t.ancho != null ? t.ancho + ' m' : '–'}</td><td>${verInf(t)}</td></tr>`).join('')}</table>`;
+  } else {
+    const cnt = {}; ev.forEach(t => [...new Set((t.desvios || []).map(dPul))].forEach(d => (cnt[d] = (cnt[d] || 0) + 1)));
+    const rep = Object.entries(cnt).filter(([, n]) => n > 1).map(([d]) => d);
+    h += `<h3 class="hh">Resultado de cada inspección</h3><table><tr><th>Fecha</th><th>Informe</th><th>Resultado</th><th style="text-align:center">${sv === 'Cabezales' ? 'Puntos NC' : 'Desvíos'}</th><th>Detalle</th><th></th></tr>
+      ${ev.slice().reverse().map(t => `<tr><td>${fFecha(t.fecha)}</td><td><b>${t.id}</b></td><td>${badge(t)}</td><td style="text-align:center"><b>${(t.desvios || []).length}</b></td><td class="mini">${esc([...new Set((t.desvios || []).map(dPul))].join(' · '))}</td><td>${verInf(t)}</td></tr>`).join('')}</table>
+      ${rep.length ? `<p class="hrep">⚠ Se repite en más de una inspección: <b>${esc(rep.join(', '))}</b>.</p>` : ''}`;
+  }
+  return h + '</div>';
+}
+function histResp(resp, ms) {
+  const ev = T.filter(t => t.resp === resp);
+  if (!ev.length) return '<div class="card vacio">Sin datos.</div>';
+  const camps = [...new Set(ev.map(t => t.campana))].sort();
+  const svs = SERVICIOS.filter(sv => ev.some(t => t.servicio === sv));
+  const prom = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const celda = (sv, l) => {
+    if (!l.length) return '<span class="mini">–</span>';
+    if (sv === 'Cosechadoras') { const a = l.filter(t => t.antes != null), u = l.filter(t => t.usd != null); return a.length ? `${f1(prom(a.map(t => t.antes)))} → ${f1(prom(a.map(t => t.una ? t.antes : (t.despues ?? t.antes))))} kg/ha${u.length ? `<div class="mini">+US$ ${f1(prom(u.map(t => t.usd)))}/ha</div>` : ''}` : `${l.length} rev.`; }
+    if (sv === 'Fertilizadoras') { const a = l.filter(t => t.cv != null); return a.length ? `CV ${f1(prom(a.map(t => t.cv)))} %` : `${l.length} rev.`; }
+    if (!l.some(t => t.general)) return `${l.length} rev. <div class="mini">ver informes</div>`;
+    const c = l.filter(t => t.general === 'C').length, pc = l.filter(t => t.general === 'PC').length, nc = l.filter(t => t.general === 'NC').length;
+    return `<span title="Conformes">${c} ✔</span>${pc ? ` · <span style="color:#b07d00">${pc} !</span>` : ''}${nc ? ` · <span style="color:#dc3c3d">${nc} ✖</span>` : ''}`;
+  };
+  let h = `<div class="card"><h2 style="margin:0">${esc(resp)}</h2><div class="sub">${ev.length} revisiones · ${ms.length} máquinas · campañas ${camps.join(', ')}</div>
+    <h3 class="hh">Por campaña</h3><div style="overflow-x:auto"><table><tr><th>Servicio</th>${camps.map(c => `<th>${c}</th>`).join('')}</tr>
+    ${svs.map(sv => `<tr><td><i class="pt" style="background:${COLSV[sv]}"></i><b>${sv}</b><div class="mini">${sv === 'Cosechadoras' ? 'pérdida promedio antes → después' : sv === 'Fertilizadoras' ? 'CV promedio' : 'resultado de las revisiones'}</div></td>${camps.map(c => `<td>${celda(sv, ev.filter(t => t.servicio === sv && t.campana === c))}</td>`).join('')}</tr>`).join('')}</table></div>
+    <h3 class="hh">Sus máquinas</h3><table><tr><th>Máquina</th><th>Servicio</th><th>Revisiones</th><th>Última</th><th></th></tr>
+    ${ms.sort((a, b) => a.t.servicio.localeCompare(b.t.servicio) || a.t.maquina.localeCompare(b.t.maquina)).map(m => { const u = m.ev[m.ev.length - 1]; return `<tr><td><b>${esc(m.t.maquina)}</b></td><td>${m.t.servicio}</td><td>${m.ev.length} <span class="mini">(${[...new Set(m.ev.map(t => t.campana))].join(', ')})</span></td><td>${fFecha(u.fecha)} ${badge(u)}</td><td><a href="#" data-hmaq="${esc(m.k)}">ver historial ›</a></td></tr>`; }).join('')}</table></div>`;
+  return h;
 }
 document.querySelectorAll('.tabs button[data-t]').forEach(b => (b.onclick = () => { tab = b.dataset.t; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); render(); }));
 const lMsg = h => { $('#lForm').classList.add('oculto'); $('#lMsg').innerHTML = h; };
