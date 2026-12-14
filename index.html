@@ -174,6 +174,7 @@ button.btn.sec{border:0;cursor:pointer;font:inherit}
   <main>
     <div class="filtros">
       <input id="fBus" type="search" placeholder="🔍 Buscar máquina, ID, productor, cultivo…" aria-label="Buscar">
+      <select id="fZona" aria-label="Zona" style="display:none"></select>
       <select id="fResp" aria-label="Productor o contratista"></select>
       <select id="fCamp" aria-label="Campaña"></select>
       <select id="fTipo" aria-label="Tipo de sembradora"><option value="">Sembradoras: fina y gruesa</option><option value="Grano grueso">Sembradoras de grano grueso</option><option value="Grano fino">Sembradoras de grano fino</option></select>
@@ -207,9 +208,9 @@ const fFecha = s => s ? s.split('-').reverse().join('/') : 'Sin fecha';
 const EST = { C: ['b-good', '✔ Conforme'], PC: ['b-warn', '! Parcialmente conforme'], NC: ['b-crit', '✖ No conforme'] };
 const ESTc = { C: '#0aac23', PC: '#fbb315', NC: '#dc3c3d' };
 const cvCat = cv => cv < 10 ? ['b-good', 'Muy bueno'] : cv <= 20 ? ['b-good', 'Aceptable'] : cv <= 25 ? ['b-warn', 'Regular'] : ['b-crit', 'No aceptable'];
-let fil = { resp: '', camp: '', q: '', tipo: '', serv: new Set(SERVICIOS) };
+let fil = { resp: '', camp: '', q: '', tipo: '', zona: '', serv: new Set(SERVICIOS) };
 const norm = x => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const busca = t => !fil.q || fil.q.split(/\s+/).every(w => norm([t.id, t.maquina, t.resp, t.cultivo, t.servicio, t.fertilizante, (t.pdfs || []).join(' ')].join(' ')).includes(w));
+const busca = t => (!fil.zona || t.zona === fil.zona) && (!fil.q || fil.q.split(/\s+/).every(w => norm([t.id, t.maquina, t.resp, t.cultivo, t.servicio, t.fertilizante, (t.pdfs || []).join(' '), t.zona].join(' ')).includes(w)));
 let tab = 'resumen';
 const tt = $('#tt');
 const tip = (e, h) => { tt.innerHTML = h; tt.style.opacity = 1; tt.style.left = Math.min(e.clientX + 14, innerWidth - 280) + 'px'; tt.style.top = (e.clientY + 14) + 'px'; };
@@ -234,7 +235,7 @@ function informe(t) {
   if (t.servicio === 'Cabezales' && t.desvios) det = t.desvios.length ? `Puntos no conformes: ${t.desvios.join(' · ')}` : 'Todos los puntos conformes';
   if (t.servicio === 'Sembradoras' && t.calidad) det = `Calidad de siembra: CV ${f1(t.calidad.cv)} % · singulación ${f1(t.calidad.singulacion)} %`;
   m.innerHTML = `<div class="mfondo"></div><div class="mbox card"><h2>${esc(t.id)} · ${esc(t.maquina)}</h2>
-    <p class="mini">${t.servicio}${t.cultivo ? ' · ' + esc(t.cultivo) : ''} · ${fFecha(t.fecha)} · ${esc(t.resp)}</p>
+    <p class="mini">${t.servicio}${t.cultivo ? ' · ' + esc(t.cultivo) : ''} · ${fFecha(t.fecha)} · ${esc(t.resp)}${t.zona ? ' · Zona ' + esc(t.zona) : ''}${t.localidad ? ' · ' + esc(t.localidad) : ''}</p>
     <p>${badge(t)}</p>${det ? `<p class="mini">${esc(det)}</p>` : ''}
     ${(() => { const f = FAC.find(x => x.estado !== 'anulada' && (x.trabajos || []).includes(t.id)); return f ? `<p class="mini">Factura <b>${esc(f.numero)}</b> del ${fFecha(f.fecha)} · ${estFac(f)}</p>` : ''; })()}
     <p class="mini" style="margin-top:12px">Informe${t.pdfs.length > 1 ? 's' : ''}:</p>
@@ -252,6 +253,10 @@ function filtros() {
   $('#fServ').innerHTML = SERVICIOS.filter(s => T.some(t => t.servicio === s)).map(s => `<button class="chip ${fil.serv.has(s) ? 'on' : ''}" data-s="${s}">${s}</button>`).join('');
   let tq; $('#fBus').oninput = e => { clearTimeout(tq); tq = setTimeout(() => { fil.q = norm(e.target.value.trim()); render(); }, 150); };
   $('#fResp').onchange = e => { fil.resp = e.target.value; render(); };
+  const zonas = [...new Set(T.map(t => t.zona).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+  $('#fZona').style.display = zonas.length ? '' : 'none';
+  $('#fZona').innerHTML = `<option value="">Todas las zonas</option>` + zonas.map(z => `<option ${z === fil.zona ? 'selected' : ''}>${esc(z)}</option>`).join('');
+  $('#fZona').onchange = e => { fil.zona = e.target.value; render(); };
   $('#fTipo').style.display = T.some(t => t.servicio === 'Sembradoras') ? '' : 'none'; $('#fTipo').value = fil.tipo; $('#fTipo').onchange = e => { fil.tipo = e.target.value; render(); };
   $('#fCamp').onchange = e => { fil.camp = e.target.value; render(); };
   document.querySelectorAll('#fServ .chip').forEach(b => (b.onclick = () => { fil.serv.has(b.dataset.s) ? fil.serv.delete(b.dataset.s) : fil.serv.add(b.dataset.s); if (!fil.serv.size) fil.serv.add(b.dataset.s); filtros(); render(); }));
@@ -452,7 +457,7 @@ function resumen() {
   const cos = d.filter(t => t.servicio === 'Cosechadoras'), aj = cos.filter(ajust);
   const sem = d.filter(t => t.servicio === 'Sembradoras'), fer = d.filter(t => t.servicio === 'Fertilizadoras' && t.cv != null);
   const maqs = new Set(d.map(t => t.maquina + '|' + t.resp)).size;
-  let h = tarjetas() + retorno();
+  let h = tarjetas() + tablaZonas(d) + retorno();
   if (cos.length) h += `<div class="card" style="margin-bottom:16px"><h2>Cosechadoras: pérdidas antes y después del ajuste <small>kg/ha · al lado, US$/ha recuperados</small></h2>
       <div class="leyenda"><span><i style="background:var(--antes)"></i>Antes del ajuste</span><span><i style="background:var(--despues)"></i>Después del ajuste</span><span><i style="background:#b9c3d3"></i>Sin ajuste (US$ 0)</span></div><div id="gCos"></div></div>`;
   if (sem.length) h += `<div class="card" style="margin-bottom:16px"><h2>Sembradoras: resumen del check list <small>por órgano · tocá una fila para ver el informe</small></h2>
@@ -465,6 +470,7 @@ function resumen() {
       <div class="leyenda"><span><i style="background:#b9c3d3"></i>CV inicial</span><span><i style="background:var(--despues)"></i>CV final</span><span>Bandas: &lt;10 muy bueno · 10–20 aceptable · 20–25 regular · &gt;25 no aceptable</span></div><div id="gFer"></div></div>`;
   if (!d.length) h += '<div class="card vacio">No hay servicios con estos filtros.</div>';
   $('#vResumen').innerHTML = h;
+  document.querySelectorAll('[data-zona]').forEach(r => (r.onclick = () => { fil.zona = r.dataset.zona; filtros(); render(); scrollTo(0, 0); }));
   graficoCos(cos); tablaSem(sem); tablaPul(pul); tablaPul(cab, '#gCab', 'Cabezal', 'Puntos NC'); graficoFer(fer); enlRetorno();
   document.querySelectorAll('.tarj.click3').forEach(c => (c.onclick = () => {
     const sv = c.dataset.sv, ya = fil.serv.size === 1 && fil.serv.has(sv);
@@ -528,7 +534,7 @@ function tablaSem(sem) {
 function tablaInf(l) {
   if (!l.length) return '<div class="vacio">No hay informes con estos filtros.</div>';
   return `<table><tr><th>Fecha</th><th>Informe</th><th>Máquina</th><th>Productor / contratista</th><th>Resultado</th><th></th></tr>
-    ${l.map(t => `<tr class="click" data-id="${t.id}"><td>${fFecha(t.fecha)}</td><td><b>${t.id}</b><div class="serv">${t.servicio}${t.cultivo ? ' · ' + esc(t.cultivo) : ''}</div></td><td>${esc(t.maquina)}</td><td>${esc(t.resp)}</td><td>${badge(t)}</td><td>${t.pdfs.length === 1 ? `<button class="btn sec" data-pdf="${esc(t.pdfs[0])}">⬇ PDF</button>` : `<span class="btn sec">⬇ PDF (${t.pdfs.length})</span>`}</td></tr>`).join('')}</table>`;
+    ${l.map(t => `<tr class="click" data-id="${t.id}"><td>${fFecha(t.fecha)}</td><td><b>${t.id}</b><div class="serv">${t.servicio}${t.cultivo ? ' · ' + esc(t.cultivo) : ''}</div></td><td>${esc(t.maquina)}</td><td>${esc(t.resp)}${t.zona ? `<div class="serv">${esc(t.zona)}</div>` : ''}</td><td>${badge(t)}</td><td>${t.pdfs.length === 1 ? `<button class="btn sec" data-pdf="${esc(t.pdfs[0])}">⬇ PDF</button>` : `<span class="btn sec">⬇ PDF (${t.pdfs.length})</span>`}</td></tr>`).join('')}</table>`;
 }
 let vistaInf = 'fecha';
 function informes() {
@@ -569,23 +575,26 @@ let hist = { modo: 'maquina', maq: '', resp: '' };
 function irHistorial(t) { hist = { modo: 'maquina', maq: claveMaq(t), resp: t.resp }; tab = 'historial'; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === 'historial')); render(); scrollTo(0, 0); }
 function maquinasHist() {
   const g = {};
-  T.forEach(t => { const k = claveMaq(t); (g[k] = g[k] || []).push(t); });
+  T.filter(t => !fil.zona || t.zona === fil.zona).forEach(t => { const k = claveMaq(t); (g[k] = g[k] || []).push(t); });
   return Object.entries(g).map(([k, ev]) => ({ k, ev: ev.sort((a, b) => (a.fecha || '').localeCompare(b.fecha || '')), t: ev[0] }));
 }
 function historial() {
   const ms = maquinasHist();
-  const resps = [...new Set(T.map(t => t.resp).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+  const hayZonas = T.some(t => t.zona);
+  const campo = hist.modo === 'zona' ? 'zona' : 'resp';
+  const resps = [...new Set(T.map(t => t[campo]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+  if (hist.modo === 'zona' && !resps.includes(hist.resp)) hist.resp = '';
   if (hist.modo === 'maquina' && !hist.maq) { const c = ms.slice().sort((a, b) => b.ev.length - a.ev.length)[0]; if (c) hist.maq = c.k; }
-  if (hist.modo === 'contratista' && !hist.resp) hist.resp = resps[0] || '';
+  if (hist.modo !== 'maquina' && (!hist.resp || !resps.includes(hist.resp))) hist.resp = resps[0] || '';
   const porResp = {}; ms.forEach(m => (porResp[m.t.resp || 'Sin dato'] = porResp[m.t.resp || 'Sin dato'] || []).push(m));
   const selMaq = `<select id="hMaq" aria-label="Máquina">${Object.keys(porResp).sort((a, b) => a.localeCompare(b, 'es')).map(r => `<optgroup label="${esc(r)}">${porResp[r].sort((a, b) => a.t.servicio.localeCompare(b.t.servicio) || a.t.maquina.localeCompare(b.t.maquina)).map(m => `<option value="${esc(m.k)}" ${m.k === hist.maq ? 'selected' : ''}>${esc(m.t.maquina)} · ${m.t.servicio.replace(/s$/, '').replace(/ora$/, 'ora')} (${m.ev.length})</option>`).join('')}</optgroup>`).join('')}</select>`;
-  const selResp = `<select id="hResp" aria-label="Productor o contratista">${resps.map(r => `<option ${r === hist.resp ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>`;
+  const selResp = `<select id="hResp" aria-label="${campo === 'zona' ? 'Zona' : 'Productor o contratista'}">${resps.map(r => `<option ${r === hist.resp ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>`;
   let h = `<div class="card hcab"><div class="infh"><h2>Historial <small>desempeño a lo largo de las campañas</small></h2>
-    <div class="vista"><button data-hm="maquina" class="${hist.modo === 'maquina' ? 'on' : ''}">Por máquina</button><button data-hm="contratista" class="${hist.modo === 'contratista' ? 'on' : ''}">Por productor / contratista</button></div></div>
+    <div class="vista"><button data-hm="maquina" class="${hist.modo === 'maquina' ? 'on' : ''}">Por máquina</button>${hayZonas ? `<button data-hm="zona" class="${hist.modo === 'zona' ? 'on' : ''}">Por zona</button>` : ''}<button data-hm="contratista" class="${hist.modo === 'contratista' ? 'on' : ''}">Por productor / contratista</button></div></div>
     <div class="hsel">${hist.modo === 'maquina' ? selMaq : selResp}</div></div>`;
-  h += hist.modo === 'maquina' ? histMaquina(ms.find(m => m.k === hist.maq)) : histResp(hist.resp, ms.filter(m => m.t.resp === hist.resp));
+  h += hist.modo === 'maquina' ? histMaquina(ms.find(m => m.k === hist.maq)) : histResp(hist.resp, ms.filter(m => m.t[campo] === hist.resp), campo);
   $('#vHistorial').innerHTML = h;
-  document.querySelectorAll('[data-hm]').forEach(b => (b.onclick = () => { hist.modo = b.dataset.hm; historial(); }));
+  document.querySelectorAll('[data-hm]').forEach(b => (b.onclick = () => { hist.modo = b.dataset.hm; hist.resp = ''; historial(); }));
   const sm = $('#hMaq'); if (sm) sm.onchange = () => { hist.maq = sm.value; historial(); };
   const sr = $('#hResp'); if (sr) sr.onchange = () => { hist.resp = sr.value; historial(); };
   document.querySelectorAll('[data-hmaq]').forEach(a => (a.onclick = e => { e.preventDefault(); hist = { modo: 'maquina', maq: a.dataset.hmaq, resp: hist.resp }; historial(); scrollTo(0, 0); }));
@@ -638,8 +647,25 @@ function histMaquina(m) {
   }
   return h + '</div>';
 }
-function histResp(resp, ms) {
-  const ev = T.filter(t => t.resp === resp);
+function tablaZonas(d) {
+  const zs = [...new Set(d.map(t => t.zona).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+  if (!zs.length || fil.zona) return '';
+  const svs = SERVICIOS.filter(sv => d.some(t => t.servicio === sv));
+  const prom = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const celda = (sv, l) => {
+    if (!l.length) return '<span class="mini">–</span>';
+    if (sv === 'Cosechadoras') { const u = l.filter(t => t.usd != null); return `${l.length}${u.length ? ` <span class="mini">· +US$ ${f1(prom(u.map(t => t.usd)))}/ha</span>` : ''}`; }
+    if (sv === 'Fertilizadoras') { const a = l.filter(t => t.cv != null); return `${l.length}${a.length ? ` <span class="mini">· CV ${f1(prom(a.map(t => t.cv)))} %</span>` : ''}`; }
+    const nc = l.filter(t => t.general === 'NC').length, pc = l.filter(t => t.general === 'PC').length, c = l.filter(t => t.general === 'C').length;
+    return `${l.length}${c + pc + nc ? ` <span class="mini">· ${c} ✔${pc ? ` · <span style="color:#b07d00">${pc} !</span>` : ''}${nc ? ` · <span style="color:#dc3c3d">${nc} ✖</span>` : ''}</span>` : ''}`;
+  };
+  const sinZ = d.filter(t => !t.zona).length;
+  return `<div class="card" style="margin-bottom:16px"><h2>Por zona <small>revisiones de cada zona · tocá una para filtrar</small></h2><div style="overflow-x:auto"><table><tr><th>Zona</th>${svs.map(sv => `<th>${sv}</th>`).join('')}<th>Máquinas</th></tr>
+    ${zs.map(z => { const l = d.filter(t => t.zona === z); return `<tr class="click" data-zona="${esc(z)}"><td><b>${esc(z)}</b></td>${svs.map(sv => `<td>${celda(sv, l.filter(t => t.servicio === sv))}</td>`).join('')}<td>${new Set(l.map(t => claveMaq(t))).size}</td></tr>`; }).join('')}</table></div>
+    ${sinZ ? `<p class="mini">${sinZ} revisión(es) sin zona asignada.</p>` : ''}</div>`;
+}
+function histResp(resp, ms, campo = 'resp') {
+  const ev = T.filter(t => t[campo] === resp);
   if (!ev.length) return '<div class="card vacio">Sin datos.</div>';
   const camps = [...new Set(ev.map(t => t.campana))].sort();
   const svs = SERVICIOS.filter(sv => ev.some(t => t.servicio === sv));
@@ -652,11 +678,12 @@ function histResp(resp, ms) {
     const c = l.filter(t => t.general === 'C').length, pc = l.filter(t => t.general === 'PC').length, nc = l.filter(t => t.general === 'NC').length;
     return `<span title="Conformes">${c} ✔</span>${pc ? ` · <span style="color:#b07d00">${pc} !</span>` : ''}${nc ? ` · <span style="color:#dc3c3d">${nc} ✖</span>` : ''}`;
   };
-  let h = `<div class="card"><h2 style="margin:0">${esc(resp)}</h2><div class="sub">${ev.length} revisiones · ${ms.length} máquinas · campañas ${camps.join(', ')}</div>
+  const respsZ = campo === 'zona' ? [...new Set(ev.map(t => t.resp))].filter(Boolean) : [];
+  let h = `<div class="card"><h2 style="margin:0">${campo === 'zona' ? 'Zona ' : ''}${esc(resp)}</h2>${respsZ.length ? `<div class="sub">Operarios / contratistas: ${esc(respsZ.join(', '))}</div>` : ''}<div class="sub">${ev.length} revisiones · ${ms.length} máquinas · campañas ${camps.join(', ')}</div>
     <h3 class="hh">Por campaña</h3><div style="overflow-x:auto"><table><tr><th>Servicio</th>${camps.map(c => `<th>${c}</th>`).join('')}</tr>
     ${svs.map(sv => `<tr><td><i class="pt" style="background:${COLSV[sv]}"></i><b>${sv}</b><div class="mini">${sv === 'Cosechadoras' ? 'pérdida promedio antes → después' : sv === 'Fertilizadoras' ? 'CV promedio' : 'resultado de las revisiones'}</div></td>${camps.map(c => `<td>${celda(sv, ev.filter(t => t.servicio === sv && t.campana === c))}</td>`).join('')}</tr>`).join('')}</table></div>
-    <h3 class="hh">Sus máquinas</h3><table><tr><th>Máquina</th><th>Servicio</th><th>Revisiones</th><th>Última</th><th></th></tr>
-    ${ms.sort((a, b) => a.t.servicio.localeCompare(b.t.servicio) || a.t.maquina.localeCompare(b.t.maquina)).map(m => { const u = m.ev[m.ev.length - 1]; return `<tr><td><b>${esc(m.t.maquina)}</b></td><td>${m.t.servicio}</td><td>${m.ev.length} <span class="mini">(${[...new Set(m.ev.map(t => t.campana))].join(', ')})</span></td><td>${fFecha(u.fecha)} ${badge(u)}</td><td><a href="#" data-hmaq="${esc(m.k)}">ver historial ›</a></td></tr>`; }).join('')}</table></div>`;
+    <h3 class="hh">${campo === 'zona' ? 'Máquinas de la zona' : 'Sus máquinas'}</h3><table><tr><th>Máquina</th><th>Servicio</th><th>Revisiones</th><th>Última</th><th></th></tr>
+    ${ms.sort((a, b) => a.t.servicio.localeCompare(b.t.servicio) || a.t.maquina.localeCompare(b.t.maquina)).map(m => { const u = m.ev[m.ev.length - 1]; return `<tr><td><b>${esc(m.t.maquina)}</b>${campo === 'zona' && m.t.resp ? `<div class="serv">${esc(m.t.resp)}</div>` : ''}</td><td>${m.t.servicio}</td><td>${m.ev.length} <span class="mini">(${[...new Set(m.ev.map(t => t.campana))].join(', ')})</span></td><td>${fFecha(u.fecha)} ${badge(u)}</td><td><a href="#" data-hmaq="${esc(m.k)}">ver historial ›</a></td></tr>`; }).join('')}</table></div>`;
   return h;
 }
 document.querySelectorAll('.tabs button[data-t]').forEach(b => (b.onclick = () => { tab = b.dataset.t; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); render(); }));
